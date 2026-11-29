@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+<div class="member-layout">
+  <%- include('partials/member-navbar') %>
+  <main class="page-outline">
+    <h1>Encouragement</h1>
+    <form class="challenge-form" method="post" action="/inbox/start">
+      <%- include('partials/csrf') %>
+      <label for="message-username">Start a private conversation by exact username</label>
+      <input id="message-username" name="username" maxlength="100" required>
+      <button type="submit">Open conversation</button>
+    </form>
+
+    <div class="outline-sections">
+      <section class="outline-region" aria-labelledby="private-conversations">
+        <h2 id="private-conversations">Private conversations</h2>
+        <% if (privateConversations.length === 0) { %>
+          <p>You have no private conversations yet.</p>
+        <% } else { %>
+          <ul>
+            <% for (const conversation of privateConversations) { %>
+              <li>
+                <a href="/inbox/private/<%= conversation.user._id %>"><%= conversation.user.username %></a>
+                · <time datetime="<%= conversation.timestamp %>"><%= conversation.displayTime %></time>
+              </li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+      <section class="outline-region" aria-labelledby="challenge-discussions">
+        <h2 id="challenge-discussions">Challenge discussions</h2>
+        <% if (discussions.length === 0) { %>
+          <p>Join a challenge to access its discussion.</p>
+        <% } else { %>
+          <ul>
+            <% for (const discussion of discussions) { %>
+              <li>
+                <a href="/inbox/challenges/<%= discussion.id %>"><%= discussion.name %></a>
+                <% if (discussion.readOnly) { %> · Read-only<% } %>
+              </li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
+    </div>
+  </main>
+</div>
+<%- include('partials/footer') %>

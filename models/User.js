@@ -28,6 +28,11 @@ const userSchema = new mongoose.Schema({
   passwordResetExpires: { type: Date, select: false },
   sessionVersion: { type: Number, default: 0, select: false },
 
+  blockedUsers: {
+    type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    select: false
+  },
+
   motivation: {
     type: String,
     default: ''

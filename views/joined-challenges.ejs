@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<div class="member-layout">
+  <%- include('partials/member-navbar') %>
+  <main class="page-outline">
+    <h1>Joined challenges</h1>
+    <a href="/challenges">Browse challenges</a>
+    <% if (joined.length === 0) { %>
+      <p>You haven’t joined a challenge yet.</p>
+    <% } else { %>
+      <ul class="outline-sections challenge-list">
+        <% for (const membership of joined) { %>
+          <li class="outline-region">
+            <h2><a href="/challenges/<%= membership.challenge._id %>"><%= membership.challenge.name %></a></h2>
+            <p><%= membership.status %> · <%= membership.daysLogged %> <%= membership.daysLogged === 1 ? 'day' : 'days' %> logged</p>
+            <% if (membership.status === 'Active') { %>
+              <a href="/challenges/<%= membership.challenge._id %>/check-in">Today’s check-in</a>
+            <% } %>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  </main>
+</div>
+<%- include('partials/footer') %>

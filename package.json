@@ -5,7 +5,8 @@
   "type": "commonjs",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed:challenges": "node scripts/seedChallenges.js"
   },
   "engines": {
     "node": ">=22.12.0"

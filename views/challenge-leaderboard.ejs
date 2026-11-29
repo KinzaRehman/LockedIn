@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+<div class="member-layout">
+  <%- include('partials/member-navbar') %>
+  <main class="page-outline">
+    <nav class="challenge-actions" aria-label="Leaderboard navigation">
+      <a href="/leaderboard">All leaderboards</a>
+      <a href="/challenges/<%= challenge.id %>">Challenge details</a>
+    </nav>
+    <h1><%= challenge.name %> leaderboard</h1>
+    <p>Scores include eligible days through <time datetime="<%= throughDate %>"><%= throughDate %></time> in New York.</p>
+    <% if (rows.length === 0) { %>
+      <p>No participants have joined yet.</p>
+    <% } else { %>
+      <div class="leaderboard-table-wrap" role="region" aria-label="Challenge rankings" tabindex="0">
+        <table class="leaderboard-table">
+          <caption>Participant rankings</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Username</th>
+              <th scope="col">Days logged</th>
+              <th scope="col">Completion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (const row of rows) { %>
+              <tr<% if (row.isCurrentUser) { %> class="leaderboard-current-user"<% } %>>
+                <td><%= row.rank ?? 'Unranked' %></td>
+                <th scope="row">
+                  <%= row.username %>
+                  <% if (row.isCurrentUser) { %><span>(You)</span><% } %>
+                  <% if (row.hasLeft) { %><span>(Left)</span><% } %>
+                </th>
+                <td><%= row.daysLogged %></td>
+                <td><%= row.percentage === null ? '—' : row.percentage + '%' %></td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+</div>
+<%- include('partials/footer') %>

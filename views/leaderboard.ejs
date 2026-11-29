@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="member-layout">
+  <%- include('partials/member-navbar') %>
+  <main class="page-outline">
+    <h1>Leaderboard</h1>
+    <% if (challenges.length === 0) { %>
+      <p>There are no challenge leaderboards yet.</p>
+    <% } else { %>
+      <ul class="outline-sections challenge-list">
+        <% for (const challenge of challenges) { %>
+          <li class="outline-region">
+            <h2><a href="/challenges/<%= challenge._id %>/leaderboard"><%= challenge.name %></a></h2>
+            <p><%= challenge.category %></p>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+  </main>
+</div>
+<%- include('partials/footer') %>

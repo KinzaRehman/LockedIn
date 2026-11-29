@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<div class="member-layout">
+  <%- include('partials/member-navbar') %>
+  <main class="page-outline">
+    <h1>Dashboard</h1>
+    <h2>Active challenges</h2>
+    <% if (challenges.length === 0) { %>
+      <p>You have no active challenges today.</p>
+    <% } else { %>
+      <ul class="outline-sections challenge-list">
+        <% for (const challenge of challenges) { %>
+          <li class="outline-region">
+            <h2><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h2>
+            <a href="/challenges/<%= challenge._id %>/check-in">Today’s check-in</a>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <a href="/challenges/joined">Joined challenges</a>
+  </main>
+</div>
+<%- include('partials/footer') %>

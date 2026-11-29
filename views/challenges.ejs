@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+<div class="member-layout">
+  <%- include('partials/member-navbar') %>
+  <main class="page-outline">
+    <h1><%= mine ? 'My challenges' : 'Challenges' %></h1>
+    <nav class="challenge-actions" aria-label="Challenge navigation">
+      <% if (mine) { %>
+        <a href="/challenges">Browse challenges</a>
+      <% } else { %>
+        <a href="/challenges/mine">My challenges</a>
+      <% } %>
+      <a href="/challenges/joined">Joined challenges</a>
+      <a href="/challenges/new">Create challenge</a>
+    </nav>
+    <% if (challenges.length === 0) { %>
+      <p><%= mine ? 'You haven’t created a challenge yet.' : 'There are no current or upcoming challenges.' %></p>
+    <% } else { %>
+      <ul class="outline-sections challenge-list">
+        <% for (const challenge of challenges) { %>
+          <li class="outline-region">
+            <h2><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h2>
+            <p><%= challenge.category %></p>
+            <p><time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> to
+              <time datetime="<%= challenge.endDate %>"><%= challenge.endDate %></time>
+              · <%= challenge.duration %> <%= challenge.duration === 1 ? 'day' : 'days' %></p>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <a class="outline-next" href="/dashboard">Continue to dashboard</a>
+  </main>
+</div>
+<%- include('partials/footer') %>

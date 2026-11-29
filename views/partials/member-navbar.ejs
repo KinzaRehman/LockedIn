@@ -1,0 +1,17 @@
+<nav class="member-nav" aria-label="Member navigation">
+  <% const links = [
+    ['Questionnaire', '/questionnaire'],
+    ['Challenges', '/challenges'],
+    ['Dashboard', '/dashboard'],
+    ['Leaderboard', '/leaderboard'],
+    ['Encouragement', '/inbox'],
+    ['Profile', '/profile']
+  ]; %>
+  <% for (const [label, path] of links) { %>
+    <a href="<%= path %>"<% if (currentPath === path) { %> aria-current="page"<% } %>><%= label %></a>
+  <% } %>
+  <form method="post" action="/logout">
+    <%- include('csrf') %>
+    <button type="submit">Log out</button>
+  </form>
+</nav>

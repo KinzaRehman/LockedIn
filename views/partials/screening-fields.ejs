@@ -1,0 +1,6 @@
+<fieldset class="challenge-row">
+  <legend>Screening question</legend>
+  <input type="hidden" name="questionId" value="<%= question._id || '' %>">
+  <label>Question <input name="questionPrompt" value="<%= question.prompt || '' %>" maxlength="300"></label>
+  <button type="button" data-remove-row hidden>Remove question</button>
+</fieldset>

@@ -1,5 +1,4 @@
 // Limits each IP to 10 recovery requests per 15 minutes. Counts live in this server process only.
-// Bound recovery traffic without storing email addresses or reset tokens.
 const requests = new Map();
 const windowMs = 15 * 60 * 1000;
 const cleanup = setInterval(() => {
@@ -18,7 +17,10 @@ module.exports = function recoveryRateLimit(req, res, next) {
   }
   if (++entry.count > 10) {
     res.set('Retry-After', String(Math.ceil((entry.expires - now) / 1000)));
-    return res.status(429).json({ message: 'Too many recovery attempts. Please try again in 15 minutes.' });
+    const view = req.path === '/reset-password' ? 'reset-password' : 'forgot-password';
+    return res.status(429).render(view, {
+      title: 'Locked In', email: '', token: '', error: 'Too many recovery attempts. Please try again in 15 minutes.'
+    });
   }
   next();
 };

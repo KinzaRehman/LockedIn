@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+<div class="member-layout">
+  <%- include('partials/member-navbar') %>
+  <main class="page-outline">
+    <h1>Join <%= challenge.name %></h1>
+    <form class="challenge-form" method="post" action="/challenges/<%= challenge._id %>/join">
+      <%- include('partials/csrf') %>
+      <input type="hidden" name="version" value="<%= challenge.__v %>">
+      <%- include('partials/alerts') %>
+      <% for (const question of challenge.screeningQuestions) { %>
+        <label for="answer-<%= question._id %>"><%= question.prompt %></label>
+        <textarea id="answer-<%= question._id %>" name="answer-<%= question._id %>" rows="3" maxlength="1000" required><%= answers[String(question._id)] || '' %></textarea>
+      <% } %>
+      <button type="submit">Join challenge</button>
+    </form>
+    <a class="outline-next" href="/challenges/<%= challenge._id %>">Back to challenge</a>
+  </main>
+</div>
+<%- include('partials/footer') %>

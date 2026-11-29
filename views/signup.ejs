@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<main class="auth">
+  <h1>Locked In</h1>
+  <h2>Create your account</h2>
+  <form method="post" action="/signup">
+    <%- include('partials/csrf') %>
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" maxlength="100" value="<%= username %>" required>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" autocomplete="email" maxlength="254" value="<%= email %>" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+    <%- include('partials/alerts') %>
+    <button type="submit">Sign up</button>
+  </form>
+  <p>Already have an account? <a href="/login">Log in</a></p>
+</main>
+<%- include('partials/footer') %>

@@ -9,6 +9,11 @@ const { MongoStore } = require('connect-mongo');
 const connectDB = require('./config/database');
 const configurePassport = require('./config/passport');
 const User = require('./models/User');
+const Challenge = require('./models/Challenge');
+const QuestionnaireResponse = require('./models/QuestionnaireResponse');
+const Participation = require('./models/Participation');
+const CheckIn = require('./models/CheckIn');
+const Message = require('./models/Message');
 const mainRoutes = require('./routes/main');
 
 async function startServer() {
@@ -20,7 +25,9 @@ async function startServer() {
   if (!process.env.MONGO_URI) throw new Error('Set MONGO_URI in the root .env file.');
 
   const connection = await connectDB();
-  await User.init();
+  await Promise.all([
+    User.init(), Challenge.init(), QuestionnaireResponse.init(), Participation.init(), CheckIn.init(), Message.init()
+  ]);
 
   const app = express();
   app.disable('x-powered-by');
@@ -36,7 +43,10 @@ async function startServer() {
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    store: MongoStore.create({ client: connection.connection.getClient() }),
+    store: MongoStore.create({
+      client: connection.connection.getClient(),
+      dbName: connection.connection.name
+    }),
     cookie: { httpOnly: true, secure: production, sameSite: 'lax', maxAge: 7 * 24 * 60 * 60 * 1000 }
   }));
 

@@ -740,3 +740,93 @@ button:disabled {
   height: auto;
   margin: 0 auto 24px;
 }
+
+/* Use the same field colors for the profile's longer answer. */
+.auth textarea {
+  padding: 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  resize: vertical;
+}
+
+.challenge-list {
+  padding: 0;
+  list-style: none;
+}
+
+.challenge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 16px;
+  margin-block: 16px;
+}
+
+.challenge-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.challenge-form {
+  max-width: 40rem;
+}
+
+.challenge-form textarea,
+.challenge-form select {
+  padding: 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+}
+
+.challenge-row {
+  min-inline-size: 0;
+  margin: 0 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.challenge-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.leaderboard-table-wrap {
+  overflow-x: auto;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.leaderboard-table caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 8px;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-current-user {
+  background: var(--current-bg);
+  color: var(--current-fg);
+}
+
+.message-action {
+  align-items: flex-start;
+  margin-block: 8px;
+}
