@@ -4,7 +4,7 @@
   <main class="page-outline">
     <a href="/challenges">Browse challenges</a>
     <h1><%= challenge.name %></h1>
-    <p><%= challenge.category %> · Created by <%= challenge.createdBy?.username || 'Unknown member' %></p>
+    <p><%= challenge.category %> · <%= challenge.templateKey ? 'Locked In challenge' : 'Created by ' + (challenge.createdBy?.username || 'Unknown member') %></p>
     <p class="challenge-description"><%= challenge.description %></p>
     <p>
       <time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> to
@@ -14,11 +14,7 @@
     <p>Weekly commitment: <%= challenge.daysPerWeek %> <%= challenge.daysPerWeek === 1 ? 'day' : 'days' %></p>
     <section class="outline-region" aria-labelledby="challenge-kpis">
       <h2 id="challenge-kpis">Daily KPIs</h2>
-      <ul>
-        <% for (const kpi of challenge.dailyKpis) { %>
-          <li><%= kpi.label %>: <%= kpi.targetType === 'minimum' ? 'at least' : 'at most' %> <%= kpi.target %> <%= kpi.unit %></li>
-        <% } %>
-      </ul>
+      <%- include('partials/daily-kpis', { dailyKpis: challenge.dailyKpis, formatTargets: Boolean(challenge.templateKey) }) %>
     </section>
     <% if (challenge.screeningQuestions.length) { %>
       <section class="outline-region" aria-labelledby="challenge-questions">
@@ -37,6 +33,9 @@
       <% } %>
       <% if (canJoin) { %>
         <a href="/challenges/<%= challenge._id %>/join">Join challenge</a>
+      <% } %>
+      <% if (challenge.templateKey && !membership) { %>
+        <a href="/challenges/templates/<%= challenge.templateKey %>">Choose a start date</a>
       <% } %>
       <% if (canCheckIn) { %>
         <a href="/challenges/<%= challenge._id %>/check-in">Today’s check-in</a>

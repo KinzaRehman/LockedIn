@@ -13,10 +13,20 @@
       <input type="hidden" name="date" value="<%= today %>">
       <%- include('partials/alerts') %>
       <% for (const kpi of challenge.dailyKpis) { %>
-        <label for="result-<%= kpi._id %>"><%= kpi.label %>
-          (<%= kpi.unit %>, <%= kpi.targetType === 'minimum' ? 'at least' : 'at most' %> <%= kpi.target %>)
-        </label>
-        <input id="result-<%= kpi._id %>" name="result-<%= kpi._id %>" type="number" step="any"<% if (kpi.targetType === 'minimum') { %> min="0"<% } %> value="<%= values[String(kpi._id)] ?? '' %>" required>
+        <% if (kpi.personalGoal) { %>
+          <% const result = values[String(kpi._id)]; %>
+          <label for="result-<%= kpi._id %>"><%= kpi.label %></label>
+          <select id="result-<%= kpi._id %>" name="result-<%= kpi._id %>" required>
+            <option value="">Choose an answer</option>
+            <option value="1"<% if (String(result) === '1') { %> selected<% } %>>Met</option>
+            <option value="0"<% if (String(result) === '0') { %> selected<% } %>>Not met</option>
+          </select>
+        <% } else { %>
+          <label for="result-<%= kpi._id %>"><%= kpi.label %>
+            (<%= kpi.unit %>, <%= kpi.targetType === 'minimum' ? 'at least' : 'at most' %> <%= kpi.target %>)
+          </label>
+          <input id="result-<%= kpi._id %>" name="result-<%= kpi._id %>" type="number" step="any"<% if (kpi.targetType === 'minimum') { %> min="0"<% } %> value="<%= values[String(kpi._id)] ?? '' %>" required>
+        <% } %>
       <% } %>
       <button type="submit">Save check-in</button>
     </form>

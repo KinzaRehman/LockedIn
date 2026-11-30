@@ -1,0 +1,9 @@
+<ul>
+  <% for (const kpi of dailyKpis) { %>
+    <% if (kpi.personalGoal) { %>
+      <li><%= kpi.label %>: choose your own goal and check in as Met or Not met.</li>
+    <% } else { %>
+      <li><%= kpi.label %>: <%= kpi.targetType === 'minimum' ? 'at least' : 'at most' %> <%= formatTargets ? kpi.target.toLocaleString('en-US') : kpi.target %> <%= kpi.unit %></li>
+    <% } %>
+  <% } %>
+</ul>

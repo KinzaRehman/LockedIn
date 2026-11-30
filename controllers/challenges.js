@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
 const Challenge = require('../models/Challenge');
 const Participation = require('../models/Participation');
+const User = require('../models/User');
 const appDate = require('../utils/appDate');
+const templates = require('../config/challengeTemplates');
 
 function calendarDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -95,15 +97,108 @@ function prepareForSave(fields) {
   return fields;
 }
 
-exports.getChallenges = async (req, res) => {
+exports.getChallenges = (req, res) => {
+  const sections = ['75-Day Challenges', 'Build a Daily Habit'].map(name => ({
+    name,
+    templates: templates.filter(template => template.category === name)
+  }));
+  res.render('challenge-templates', { title: 'Locked In', sections });
+};
+
+exports.getCommunityChallenges = async (req, res) => {
   const today = appDate();
-  const challenges = await Challenge.find({ endDate: { $gte: today } }).sort({ createdAt: -1, _id: -1 }).lean();
+  const challenges = await Challenge.find({ templateKey: { $exists: false }, endDate: { $gte: today } })
+    .sort({ createdAt: -1, _id: -1 }).lean();
   res.render('challenges', { title: 'Locked In', mine: false, challenges: challenges.map(withDuration) });
 };
 
 exports.getMyChallenges = async (req, res) => {
-  const challenges = await Challenge.find({ createdBy: req.user.id }).sort({ createdAt: -1, _id: -1 }).lean();
-  res.render('challenges', { title: 'Locked In', mine: true, challenges: challenges.map(withDuration) });
+  const [challenges, memberships] = await Promise.all([
+    Challenge.find({ createdBy: req.user.id }).sort({ createdAt: -1, _id: -1 }).lean(),
+    Participation.find({ user: req.user.id }).sort({ joinedAt: -1 })
+      .populate({ path: 'challenge', match: { templateKey: { $exists: true } } }).lean()
+  ]);
+  const predefined = memberships.filter(row => row.challenge).map(row => withDuration(row.challenge));
+  res.render('challenges', { title: 'Locked In', mine: true, challenges: challenges.map(withDuration), predefined });
+};
+
+async function renderTemplate(res, template, error = '', status = 200) {
+  const today = appDate();
+  const groups = await Challenge.find({ templateKey: template.key, startDate: { $gte: today } })
+    .select('startDate').sort({ startDate: 1 }).lean();
+  const memberships = await Participation.find({ challenge: { $in: groups.map(group => group._id) }, leftAt: null })
+    .select('challenge -_id').lean();
+  const counts = new Map();
+  for (const membership of memberships) {
+    const id = String(membership.challenge);
+    counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  for (const group of groups) group.participantCount = counts.get(String(group._id)) || 0;
+
+  return res.status(status).render('challenge-template', { title: 'Locked In', template, groups, today, error });
+}
+
+exports.getTemplate = async (req, res) => {
+  const template = templates.find(item => item.key === req.params.key);
+  if (!template) return res.status(404).send('Challenge not found.');
+  return renderTemplate(res, template);
+};
+
+exports.joinTemplate = async (req, res) => {
+  const template = templates.find(item => item.key === req.params.key);
+  if (!template) return res.status(404).send('Challenge not found.');
+
+  const startDate = req.body?.startDate;
+  const date = typeof startDate === 'string' ? calendarDate(startDate) : null;
+  if (!date || startDate < appDate()) {
+    return renderTemplate(res, template, 'Choose a valid start date of today or later.', 400);
+  }
+  date.setUTCDate(date.getUTCDate() + template.duration - 1);
+  const endDate = date.toISOString().slice(0, 10);
+  if (!calendarDate(endDate)) return renderTemplate(res, template, 'Choose an earlier start date.', 400);
+
+  const joinGroup = () => mongoose.connection.transaction(async session => {
+    if (startDate < appDate()) return { error: 'Choose a start date of today or later.', status: 400 };
+    let challenge = await Challenge.findOne({ templateKey: template.key, startDate }).session(session);
+    if (challenge) {
+      const membership = await Participation.findOne({ user: req.user.id, challenge: challenge.id }).session(session);
+      if (membership?.leftAt) return { error: 'You already left this group.', status: 409 };
+      if (membership) return { id: challenge.id };
+    }
+
+    const memberships = await Participation.find({ user: req.user.id, leftAt: null })
+      .select('challenge').session(session);
+    const overlapping = await Challenge.exists({
+      _id: { $in: memberships.map(membership => membership.challenge) },
+      templateKey: template.key, startDate: { $lte: endDate }, endDate: { $gte: startDate }
+    }).session(session);
+    if (overlapping) return { error: 'You already joined this challenge for dates that overlap.', status: 409 };
+
+    // Simultaneous joins by this user must retry the overlap check before saving.
+    await User.updateOne({ _id: req.user.id }, { $inc: { __v: 1 } }, { session, timestamps: false });
+    const joinedAt = new Date();
+    if (!challenge) {
+      [challenge] = await Challenge.create([{
+        templateKey: template.key, name: template.name, category: template.category,
+        description: template.description, dailyKpis: template.dailyKpis, daysPerWeek: template.daysPerWeek,
+        screeningQuestions: template.screeningQuestions, startDate, endDate, firstJoinedAt: joinedAt
+      }], { session });
+    }
+    await Participation.create([{ user: req.user.id, challenge: challenge.id, joinedAt }], { session });
+    return { id: challenge.id };
+  });
+
+  let result;
+  try {
+    result = await joinGroup();
+  } catch (error) {
+    // Another member may have created this dated group first.
+    if (error.code !== 11000 || !error.keyPattern?.templateKey) throw error;
+    result = await joinGroup();
+  }
+
+  if (result.error) return renderTemplate(res, template, result.error, result.status);
+  res.redirect(303, '/challenges/' + result.id);
 };
 
 exports.getNewChallenge = (req, res) => {
@@ -132,9 +227,9 @@ exports.getChallenge = async (req, res) => {
   res.render('challenge', {
     title: 'Locked In',
     challenge: withDuration(challenge),
-    isOwner: String(challenge.createdBy?._id) === req.user.id,
+    isOwner: !challenge.templateKey && String(challenge.createdBy?._id) === req.user.id,
     membership,
-    canJoin: !membership && today <= challenge.endDate,
+    canJoin: !membership && !challenge.templateKey && today <= challenge.endDate,
     canCheckIn: Boolean(membership && !membership.leftAt && today >= challenge.startDate && today <= challenge.endDate)
   });
 };
@@ -142,7 +237,9 @@ exports.getChallenge = async (req, res) => {
 async function findOwnedChallenge(req, res, next) {
   const challenge = await Challenge.findById(req.params.id);
   if (!challenge) return res.status(404).send('Challenge not found.');
-  if (String(challenge.createdBy) !== req.user.id) return res.status(403).send('Only the creator can change this challenge.');
+  if (challenge.templateKey || String(challenge.createdBy) !== req.user.id) {
+    return res.status(403).send('Only the creator can change a custom challenge.');
+  }
   req.challenge = challenge;
   next();
 }

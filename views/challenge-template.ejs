@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+<div class="member-layout">
+  <%- include('partials/member-navbar') %>
+  <main class="page-outline">
+    <a href="/challenges">Browse challenges</a>
+    <h1><%= template.name %></h1>
+    <p><%= template.description %></p>
+    <p>Duration: <%= template.duration %> days · Weekly commitment: <%= template.daysPerWeek %> days</p>
+
+    <section class="outline-region" aria-labelledby="template-kpis">
+      <h2 id="template-kpis">Daily requirements</h2>
+      <%- include('partials/daily-kpis', { dailyKpis: template.dailyKpis, formatTargets: true }) %>
+      <% if (template.category === '75-Day Challenges') { %>
+        <p>Walking and stretching count toward movement. You can split your minutes across the day.</p>
+        <p>Recreational screen time includes entertainment and social scrolling. Work, school, navigation, accessibility tools, and essential communication are excluded.</p>
+        <p>You choose your own hydration<%= template.key === '75-soft' ? ' goal.' : ' and nutrition goals.' %>
+          <% if (template.key === '75-soft') { %> Nutrition is optional and does not affect your score.<% } %>
+        </p>
+      <% } else if (template.key === 'digital-detox') { %>
+        <p>Work, school, navigation, accessibility tools, and essential communication are excluded.</p>
+      <% } %>
+    </section>
+
+    <section aria-labelledby="start-groups">
+      <h2 id="start-groups">Upcoming start-date groups</h2>
+      <p>Members who choose the same start date share a leaderboard and discussion.</p>
+      <%- include('partials/alerts') %>
+      <% if (groups.length === 0) { %>
+        <p>No upcoming groups yet. Choose your own start date below.</p>
+      <% } else { %>
+        <ul class="challenge-list outline-sections">
+          <% for (const group of groups) { %>
+            <li class="outline-region">
+              <p><time datetime="<%= group.startDate %>"><%= group.startDate %></time> · <%= group.participantCount %> <%= group.participantCount === 1 ? 'participant' : 'participants' %></p>
+              <form class="message-action" method="post" action="/challenges/templates/<%= template.key %>/join">
+                <%- include('partials/csrf') %>
+                <input type="hidden" name="startDate" value="<%= group.startDate %>">
+                <button type="submit" aria-label="Join group starting <%= group.startDate %>">Join this group</button>
+              </form>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section aria-labelledby="pick-start-date">
+      <h2 id="pick-start-date">Choose your own start date</h2>
+      <form class="challenge-form" method="post" action="/challenges/templates/<%= template.key %>/join">
+        <%- include('partials/csrf') %>
+        <label for="template-start">Start date (New York time)</label>
+        <input id="template-start" type="date" name="startDate" min="<%= today %>" required>
+        <button type="submit">Join challenge</button>
+      </form>
+    </section>
+  </main>
+</div>
+<%- include('partials/footer') %>

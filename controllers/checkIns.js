@@ -47,10 +47,14 @@ exports.saveCheckIn = async (req, res) => {
       const actual = Number(text);
       if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text) ||
           !Number.isFinite(actual) || (kpi.targetType === 'minimum' && actual < 0)) invalid = true;
+      if (kpi.personalGoal && text !== '0' && text !== '1') invalid = true;
       results.push({ kpiId: kpi._id, actual: text });
     }
     if (invalid || Object.keys(body).filter(key => key.startsWith('result-')).length !== results.length) {
-      return { status: 400, membership, today, results, error: 'Enter one finite result for each KPI. Minimum KPI results must be zero or greater.' };
+      const error = membership.challenge.dailyKpis.some(kpi => kpi.personalGoal)
+        ? 'Enter a valid result for each KPI and choose Met or Not met for each personal goal.'
+        : 'Enter one finite result for each KPI. Minimum KPI results must be zero or greater.';
+      return { status: 400, membership, today, results, error };
     }
 
     // Write the membership too so a check-in and a leave cannot both use stale membership state.

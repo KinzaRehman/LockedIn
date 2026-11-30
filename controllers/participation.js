@@ -36,6 +36,7 @@ exports.getJoinedChallenges = async (req, res) => {
 exports.getJoin = async (req, res) => {
   const challenge = await Challenge.findById(req.params.id).lean();
   if (!challenge) return res.status(404).send('Challenge not found.');
+  if (challenge.templateKey) return res.redirect('/challenges/templates/' + challenge.templateKey);
   const membership = await Participation.findOne({ user: req.user.id, challenge: challenge._id });
   const error = joinError(challenge, membership);
   if (error) return res.status(409).send(error);
@@ -48,6 +49,7 @@ exports.join = async (req, res) => {
   const result = await mongoose.connection.transaction(async session => {
     const challenge = await Challenge.findById(req.params.id).session(session).lean();
     if (!challenge) return { status: 404, error: 'Challenge not found.' };
+    if (challenge.templateKey) return { status: 409, error: 'Choose your start date from the predefined challenge page.' };
     const membership = await Participation.findOne({ user: req.user.id, challenge: challenge._id }).session(session);
     const error = joinError(challenge, membership);
     if (error) return { status: 409, error };

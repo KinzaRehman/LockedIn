@@ -830,3 +830,34 @@ button:disabled {
   align-items: flex-start;
   margin-block: 8px;
 }
+
+.challenge-template-list {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  margin-bottom: 24px;
+}
+
+.challenge-template-list > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.challenge-template-list h3 {
+  margin: 8px 0 0;
+}
+
+.challenge-template-list .landing-button {
+  margin-top: auto;
+}
+
+.challenge-icon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

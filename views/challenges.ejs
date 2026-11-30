@@ -2,16 +2,18 @@
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
-    <h1><%= mine ? 'My challenges' : 'Challenges' %></h1>
+    <h1><%= mine ? 'My challenges' : 'Community challenges' %></h1>
     <nav class="challenge-actions" aria-label="Challenge navigation">
       <% if (mine) { %>
         <a href="/challenges">Browse challenges</a>
       <% } else { %>
         <a href="/challenges/mine">My challenges</a>
       <% } %>
+      <% if (mine) { %><a href="/challenges/community">Browse community challenges</a><% } %>
       <a href="/challenges/joined">Joined challenges</a>
       <a href="/challenges/new">Create challenge</a>
     </nav>
+    <% if (mine) { %><h2>Created by me</h2><% } %>
     <% if (challenges.length === 0) { %>
       <p><%= mine ? 'You haven’t created a challenge yet.' : 'There are no current or upcoming challenges.' %></p>
     <% } else { %>
@@ -26,6 +28,25 @@
           </li>
         <% } %>
       </ul>
+    <% } %>
+    <% if (mine) { %>
+      <section aria-labelledby="joined-templates">
+        <h2 id="joined-templates">Predefined challenges I joined</h2>
+        <% if (predefined.length === 0) { %>
+          <p>You haven’t joined a predefined challenge yet.</p>
+        <% } else { %>
+          <ul class="outline-sections challenge-list">
+            <% for (const challenge of predefined) { %>
+              <li class="outline-region">
+                <h3><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h3>
+                <p><time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> to
+                  <time datetime="<%= challenge.endDate %>"><%= challenge.endDate %></time>
+                  · <%= challenge.duration %> days</p>
+              </li>
+            <% } %>
+          </ul>
+        <% } %>
+      </section>
     <% } %>
     <a class="outline-next" href="/dashboard">Continue to dashboard</a>
   </main>

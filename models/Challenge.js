@@ -6,7 +6,8 @@ const dailyKpiSchema = new mongoose.Schema({
   target: { type: Number, required: true, validate: function (target) {
     return Number.isFinite(target) && (this.targetType !== 'minimum' || target > 0);
   } },
-  targetType: { type: String, required: true, enum: ['minimum', 'maximum'] }
+  targetType: { type: String, required: true, enum: ['minimum', 'maximum'] },
+  personalGoal: Boolean
 });
 
 const screeningQuestionSchema = new mongoose.Schema({
@@ -14,7 +15,11 @@ const screeningQuestionSchema = new mongoose.Schema({
 });
 
 const challengeSchema = new mongoose.Schema({
-  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true,
+    required: function () { return !this.templateKey; }
+  },
+  templateKey: { type: String, immutable: true },
   name: { type: String, required: true, maxlength: 100 },
   category: { type: String, required: true, maxlength: 60 },
   description: { type: String, required: true, maxlength: 2000 },
@@ -26,5 +31,10 @@ const challengeSchema = new mongoose.Schema({
   dailyKpis: { type: [dailyKpiSchema], validate: rows => rows.length >= 1 && rows.length <= 10 },
   screeningQuestions: { type: [screeningQuestionSchema], validate: rows => rows.length <= 10 }
 }, { timestamps: true, optimisticConcurrency: true });
+
+// Only predefined groups share this unique date rule. Custom challenges can start on the same day.
+challengeSchema.index({ templateKey: 1, startDate: 1 }, {
+  unique: true, partialFilterExpression: { templateKey: { $exists: true } }
+});
 
 module.exports = mongoose.model('Challenge', challengeSchema);

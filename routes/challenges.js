@@ -15,6 +15,9 @@ router.param('id', (req, res, next, id) => {
 });
 
 router.get('/', addToken, challenges.getChallenges);
+router.get('/community', addToken, challenges.getCommunityChallenges);
+router.get('/templates/:key', addToken, challenges.getTemplate);
+router.post('/templates/:key/join', checkToken, addToken, challenges.joinTemplate);
 router.get('/mine', addToken, challenges.getMyChallenges);
 router.get('/joined', addToken, participation.getJoinedChallenges);
 router.get('/new', addToken, challenges.getNewChallenge);
