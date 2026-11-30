@@ -128,7 +128,7 @@ exports.getMyChallenges = async (req, res) => {
 
 async function renderTemplate(res, template, error = '', status = 200) {
   const today = appDate();
-  const groups = await Challenge.find({ templateKey: template.key, startDate: { $gte: today } })
+  const groups = await Challenge.find({ templateKey: template.key, startDate: { $gte: today }, demoSeed: { $exists: false } })
     .select('startDate').sort({ startDate: 1 }).lean();
   const groupIds = groups.map(group => group._id);
   const memberships = await Participation.find({ challenge: { $in: groupIds }, leftAt: null })
@@ -169,6 +169,7 @@ exports.joinTemplate = async (req, res) => {
   const joinGroup = () => mongoose.connection.transaction(async session => {
     if (startDate < appDate()) return { error: 'Choose a start date of today or later.', status: 400 };
     let challenge = await Challenge.findOne({ templateKey, startDate }).session(session);
+    if (challenge?.demoSeed) return { error: 'Demo groups are read-only.', status: 403 };
     if (challenge) {
       const membership = await Participation.findOne({ user: userId, challenge: challenge.id }).session(session);
       if (membership?.leftAt) return { error: 'You already left this group.', status: 409 };

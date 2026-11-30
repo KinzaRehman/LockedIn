@@ -1,0 +1,520 @@
+{
+  "dataset": "demo-day-v1",
+  "groups": [
+    {"key":"75-hard-demo","template":"75-hard","startOffsetDays":-13},
+    {"key":"75-medium-demo","template":"75-medium","startOffsetDays":-14},
+    {"key":"75-soft-demo","template":"75-soft","startOffsetDays":-15},
+    {"key":"10k-steps-demo","template":"10k-steps","startOffsetDays":-13},
+    {"key":"read-30-demo","template":"read-30","startOffsetDays":-14},
+    {"key":"digital-detox-demo","template":"digital-detox","startOffsetDays":-15}
+  ],
+  "users": [
+    {
+      "username": "demo_riverlane",
+      "memberships": [
+        {
+          "group": "75-hard-demo",
+          "joinDay": 3,
+          "checkIns": [
+            {"day":3,"results":{"Intentional movement":50,"Reading":21,"Recreational screen time":52,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":4,"results":{"Intentional movement":45,"Reading":22,"Recreational screen time":45,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":5,"results":{"Intentional movement":47,"Reading":22,"Recreational screen time":47,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":6,"results":{"Intentional movement":49,"Reading":20,"Recreational screen time":50,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":7,"results":{"Intentional movement":50,"Reading":21,"Recreational screen time":52,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":8,"results":{"Intentional movement":45,"Reading":22,"Recreational screen time":45,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":9,"results":{"Intentional movement":47,"Reading":22,"Recreational screen time":47,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":10,"results":{"Intentional movement":49,"Reading":20,"Recreational screen time":50,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":11,"results":{"Intentional movement":50,"Reading":21,"Recreational screen time":52,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":12,"results":{"Intentional movement":45,"Reading":22,"Recreational screen time":45,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":13,"results":{"Intentional movement":47,"Reading":22,"Recreational screen time":47,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":14,"results":{"Intentional movement":49,"Reading":20,"Recreational screen time":50,"Personal hydration goal":1,"Personal nutrition goal":1}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_mapleatlas",
+      "memberships": [
+        {
+          "group": "75-hard-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Intentional movement":40,"Reading":16,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":2,"results":{"Intentional movement":41,"Reading":17,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":3,"results":{"Intentional movement":36,"Reading":18,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":4,"results":{"Intentional movement":38,"Reading":18,"Recreational screen time":63,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":6,"results":{"Intentional movement":41,"Reading":17,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":7,"results":{"Intentional movement":36,"Reading":18,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":8,"results":{"Intentional movement":38,"Reading":18,"Recreational screen time":63,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":9,"results":{"Intentional movement":40,"Reading":16,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":11,"results":{"Intentional movement":36,"Reading":18,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":12,"results":{"Intentional movement":38,"Reading":18,"Recreational screen time":63,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":13,"results":{"Intentional movement":40,"Reading":16,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":14,"results":{"Intentional movement":41,"Reading":17,"Recreational screen time":63,"Personal hydration goal":1,"Personal nutrition goal":1}}
+          ]
+        },
+        {
+          "group": "read-30-demo",
+          "joinDay": 4,
+          "checkIns": [
+            {"day":4,"results":{"Reading":31}},
+            {"day":5,"results":{"Reading":31}},
+            {"day":6,"results":{"Reading":31}},
+            {"day":7,"results":{"Reading":26}},
+            {"day":8,"results":{"Reading":26}},
+            {"day":9,"results":{"Reading":26}},
+            {"day":11,"results":{"Reading":21}},
+            {"day":13,"results":{"Reading":21}},
+            {"day":15,"results":{"Reading":16}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_noorwalks",
+      "memberships": [
+        {
+          "group": "75-hard-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Intentional movement":30,"Reading":12,"Recreational screen time":78,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":2,"results":{"Intentional movement":26,"Reading":13,"Recreational screen time":76,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":3,"results":{"Intentional movement":30,"Reading":15,"Recreational screen time":73,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":5,"results":{"Intentional movement":37,"Reading":15,"Recreational screen time":68,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":6,"results":{"Intentional movement":34,"Reading":17,"Recreational screen time":66,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":7,"results":{"Intentional movement":38,"Reading":18,"Recreational screen time":63,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":8,"results":{"Intentional movement":41,"Reading":17,"Recreational screen time":61,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":10,"results":{"Intentional movement":41,"Reading":20,"Recreational screen time":56,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":11,"results":{"Intentional movement":45,"Reading":22,"Recreational screen time":53,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":12,"results":{"Intentional movement":49,"Reading":20,"Recreational screen time":51,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":13,"results":{"Intentional movement":52,"Reading":22,"Recreational screen time":48,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":14,"results":{"Intentional movement":49,"Reading":23,"Recreational screen time":46,"Personal hydration goal":1,"Personal nutrition goal":0}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_devonreads",
+      "memberships": [
+        {
+          "group": "75-medium-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Intentional movement":34,"Reading":18,"Recreational screen time":64,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":2,"results":{"Intentional movement":34,"Reading":18,"Recreational screen time":68,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":3,"results":{"Intentional movement":34,"Reading":16,"Recreational screen time":72,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":4,"results":{"Intentional movement":34,"Reading":16,"Recreational screen time":76,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":5,"results":{"Intentional movement":29,"Reading":16,"Recreational screen time":80,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":6,"results":{"Intentional movement":29,"Reading":16,"Recreational screen time":84,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":7,"results":{"Intentional movement":29,"Reading":13,"Recreational screen time":88,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":8,"results":{"Intentional movement":28,"Reading":13,"Recreational screen time":92,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":9,"results":{"Intentional movement":24,"Reading":13,"Recreational screen time":96,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":11,"results":{"Intentional movement":23,"Reading":10,"Recreational screen time":104,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":13,"results":{"Intentional movement":18,"Reading":10,"Recreational screen time":112,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":15,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":120,"Personal hydration goal":1,"Personal nutrition goal":1}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_cedarsteps",
+      "memberships": [
+        {
+          "group": "75-medium-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Intentional movement":22,"Reading":12,"Recreational screen time":105,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":2,"results":{"Intentional movement":23,"Reading":10,"Recreational screen time":105,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":5,"results":{"Intentional movement":22,"Reading":12,"Recreational screen time":105,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":6,"results":{"Intentional movement":23,"Reading":10,"Recreational screen time":105,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":7,"results":{"Intentional movement":24,"Reading":11,"Recreational screen time":105,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":9,"results":{"Intentional movement":22,"Reading":12,"Recreational screen time":105,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":10,"results":{"Intentional movement":23,"Reading":10,"Recreational screen time":105,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":11,"results":{"Intentional movement":24,"Reading":11,"Recreational screen time":105,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":13,"results":{"Intentional movement":22,"Reading":12,"Recreational screen time":105,"Personal hydration goal":0,"Personal nutrition goal":1}},
+            {"day":14,"results":{"Intentional movement":23,"Reading":10,"Recreational screen time":105,"Personal hydration goal":1,"Personal nutrition goal":0}},
+            {"day":15,"results":{"Intentional movement":24,"Reading":11,"Recreational screen time":105,"Personal hydration goal":0,"Personal nutrition goal":1}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_samirsketch",
+      "memberships": [
+        {
+          "group": "75-medium-demo",
+          "joinDay": 3,
+          "checkIns": [
+            {"day":3,"results":{"Intentional movement":30,"Reading":16,"Recreational screen time":68,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":4,"results":{"Intentional movement":31,"Reading":17,"Recreational screen time":71,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":5,"results":{"Intentional movement":32,"Reading":15,"Recreational screen time":75,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":6,"results":{"Intentional movement":34,"Reading":16,"Recreational screen time":78,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":7,"results":{"Intentional movement":30,"Reading":16,"Recreational screen time":68,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":8,"results":{"Intentional movement":31,"Reading":17,"Recreational screen time":71,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":9,"results":{"Intentional movement":32,"Reading":15,"Recreational screen time":75,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":10,"results":{"Intentional movement":34,"Reading":16,"Recreational screen time":78,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":11,"results":{"Intentional movement":30,"Reading":16,"Recreational screen time":68,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":12,"results":{"Intentional movement":31,"Reading":17,"Recreational screen time":71,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":13,"results":{"Intentional movement":32,"Reading":15,"Recreational screen time":75,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":14,"results":{"Intentional movement":34,"Reading":16,"Recreational screen time":78,"Personal hydration goal":1,"Personal nutrition goal":1}},
+            {"day":15,"results":{"Intentional movement":30,"Reading":16,"Recreational screen time":98,"Personal hydration goal":1,"Personal nutrition goal":1}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_mossandmint",
+      "memberships": [
+        {
+          "group": "75-soft-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":2,"results":{"Intentional movement":16,"Reading":9,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":3,"results":{"Intentional movement":17,"Reading":9,"Recreational screen time":126,"Personal hydration goal":0}},
+            {"day":4,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":6,"results":{"Intentional movement":16,"Reading":9,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":7,"results":{"Intentional movement":17,"Reading":9,"Recreational screen time":126,"Personal hydration goal":0}},
+            {"day":8,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":9,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":11,"results":{"Intentional movement":17,"Reading":9,"Recreational screen time":126,"Personal hydration goal":0}},
+            {"day":12,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":13,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":14,"results":{"Intentional movement":16,"Reading":9,"Recreational screen time":126,"Personal hydration goal":1}},
+            {"day":16,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":126,"Personal hydration goal":1}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_juniperlee",
+      "memberships": [
+        {
+          "group": "75-soft-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Intentional movement":11,"Reading":6,"Recreational screen time":157,"Personal hydration goal":1}},
+            {"day":2,"results":{"Intentional movement":12,"Reading":7,"Recreational screen time":152,"Personal hydration goal":0}},
+            {"day":3,"results":{"Intentional movement":14,"Reading":6,"Recreational screen time":147,"Personal hydration goal":1}},
+            {"day":5,"results":{"Intentional movement":14,"Reading":8,"Recreational screen time":137,"Personal hydration goal":1}},
+            {"day":6,"results":{"Intentional movement":16,"Reading":9,"Recreational screen time":132,"Personal hydration goal":0}},
+            {"day":7,"results":{"Intentional movement":17,"Reading":8,"Recreational screen time":127,"Personal hydration goal":1}},
+            {"day":8,"results":{"Intentional movement":19,"Reading":9,"Recreational screen time":122,"Personal hydration goal":1}},
+            {"day":10,"results":{"Intentional movement":19,"Reading":10,"Recreational screen time":112,"Personal hydration goal":0}},
+            {"day":11,"results":{"Intentional movement":21,"Reading":10,"Recreational screen time":107,"Personal hydration goal":1}},
+            {"day":12,"results":{"Intentional movement":22,"Reading":10,"Recreational screen time":102,"Personal hydration goal":1}},
+            {"day":13,"results":{"Intentional movement":21,"Reading":11,"Recreational screen time":96,"Personal hydration goal":1}},
+            {"day":14,"results":{"Intentional movement":23,"Reading":12,"Recreational screen time":91,"Personal hydration goal":0}},
+            {"day":15,"results":{"Intentional movement":24,"Reading":11,"Recreational screen time":86,"Personal hydration goal":1}},
+            {"day":16,"results":{"Intentional movement":26,"Reading":12,"Recreational screen time":81,"Personal hydration goal":1}}
+          ]
+        },
+        {
+          "group": "digital-detox-demo",
+          "joinDay": 4,
+          "checkIns": [
+            {"day":5,"results":{"Recreational screen time":70}},
+            {"day":6,"results":{"Recreational screen time":70}},
+            {"day":7,"results":{"Recreational screen time":70}},
+            {"day":9,"results":{"Recreational screen time":70}},
+            {"day":10,"results":{"Recreational screen time":70}},
+            {"day":11,"results":{"Recreational screen time":70}},
+            {"day":13,"results":{"Recreational screen time":70}},
+            {"day":14,"results":{"Recreational screen time":70}},
+            {"day":15,"results":{"Recreational screen time":70}},
+            {"day":16,"results":{"Recreational screen time":70}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_marisolpages",
+      "memberships": [
+        {
+          "group": "75-soft-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Intentional movement":24,"Reading":13,"Recreational screen time":86,"Personal hydration goal":0}},
+            {"day":2,"results":{"Intentional movement":23,"Reading":11,"Recreational screen time":91,"Personal hydration goal":1}},
+            {"day":3,"results":{"Intentional movement":23,"Reading":11,"Recreational screen time":96,"Personal hydration goal":1}},
+            {"day":4,"results":{"Intentional movement":20,"Reading":11,"Recreational screen time":102,"Personal hydration goal":1}},
+            {"day":5,"results":{"Intentional movement":20,"Reading":11,"Recreational screen time":107,"Personal hydration goal":0}},
+            {"day":6,"results":{"Intentional movement":20,"Reading":9,"Recreational screen time":112,"Personal hydration goal":1}},
+            {"day":7,"results":{"Intentional movement":20,"Reading":9,"Recreational screen time":117,"Personal hydration goal":1}},
+            {"day":8,"results":{"Intentional movement":17,"Reading":9,"Recreational screen time":123,"Personal hydration goal":1}},
+            {"day":9,"results":{"Intentional movement":16,"Reading":9,"Recreational screen time":128,"Personal hydration goal":0}},
+            {"day":11,"results":{"Intentional movement":16,"Reading":7,"Recreational screen time":138,"Personal hydration goal":1}},
+            {"day":13,"results":{"Intentional movement":13,"Reading":7,"Recreational screen time":149,"Personal hydration goal":0}},
+            {"day":15,"results":{"Intentional movement":13,"Reading":6,"Recreational screen time":160,"Personal hydration goal":1}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_kaioutdoors",
+      "memberships": [
+        {
+          "group": "10k-steps-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Walk":7600}},
+            {"day":2,"results":{"Walk":8000}},
+            {"day":5,"results":{"Walk":7600}},
+            {"day":6,"results":{"Walk":8000}},
+            {"day":7,"results":{"Walk":6800}},
+            {"day":9,"results":{"Walk":7600}},
+            {"day":10,"results":{"Walk":8000}},
+            {"day":11,"results":{"Walk":6800}},
+            {"day":13,"results":{"Walk":7600}},
+            {"day":14,"results":{"Walk":8000}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_amaniwrites",
+      "memberships": [
+        {
+          "group": "10k-steps-demo",
+          "joinDay": 3,
+          "checkIns": [
+            {"day":3,"results":{"Walk":10400}},
+            {"day":4,"results":{"Walk":10800}},
+            {"day":5,"results":{"Walk":11200}},
+            {"day":6,"results":{"Walk":10000}},
+            {"day":7,"results":{"Walk":10400}},
+            {"day":8,"results":{"Walk":10800}},
+            {"day":9,"results":{"Walk":11200}},
+            {"day":10,"results":{"Walk":10000}},
+            {"day":11,"results":{"Walk":10400}},
+            {"day":12,"results":{"Walk":10800}},
+            {"day":13,"results":{"Walk":11200}},
+            {"day":14,"results":{"Walk":10000}}
+          ]
+        },
+        {
+          "group": "75-soft-demo",
+          "joinDay": 4,
+          "checkIns": [
+            {"day":5,"results":{"Intentional movement":17,"Reading":8,"Recreational screen time":137,"Personal hydration goal":1}},
+            {"day":6,"results":{"Intentional movement":15,"Reading":8,"Recreational screen time":132,"Personal hydration goal":1}},
+            {"day":7,"results":{"Intentional movement":17,"Reading":9,"Recreational screen time":127,"Personal hydration goal":0}},
+            {"day":8,"results":{"Intentional movement":18,"Reading":8,"Recreational screen time":122,"Personal hydration goal":1}},
+            {"day":10,"results":{"Intentional movement":18,"Reading":10,"Recreational screen time":112,"Personal hydration goal":1}},
+            {"day":11,"results":{"Intentional movement":20,"Reading":11,"Recreational screen time":107,"Personal hydration goal":0}},
+            {"day":12,"results":{"Intentional movement":22,"Reading":10,"Recreational screen time":102,"Personal hydration goal":1}},
+            {"day":13,"results":{"Intentional movement":23,"Reading":11,"Recreational screen time":96,"Personal hydration goal":1}},
+            {"day":14,"results":{"Intentional movement":22,"Reading":12,"Recreational screen time":91,"Personal hydration goal":1}},
+            {"day":15,"results":{"Intentional movement":23,"Reading":13,"Recreational screen time":86,"Personal hydration goal":0}},
+            {"day":16,"results":{"Intentional movement":25,"Reading":12,"Recreational screen time":81,"Personal hydration goal":1}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_sofiarose",
+      "memberships": [
+        {
+          "group": "10k-steps-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Walk":8000}},
+            {"day":2,"results":{"Walk":8400}},
+            {"day":3,"results":{"Walk":8800}},
+            {"day":4,"results":{"Walk":9200}},
+            {"day":6,"results":{"Walk":8400}},
+            {"day":7,"results":{"Walk":8800}},
+            {"day":8,"results":{"Walk":9200}},
+            {"day":9,"results":{"Walk":8000}},
+            {"day":11,"results":{"Walk":8800}},
+            {"day":12,"results":{"Walk":9200}},
+            {"day":13,"results":{"Walk":8000}},
+            {"day":14,"results":{"Walk":8400}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_taliareads",
+      "memberships": [
+        {
+          "group": "read-30-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Reading":31}},
+            {"day":2,"results":{"Reading":32}},
+            {"day":3,"results":{"Reading":34}},
+            {"day":4,"results":{"Reading":30}},
+            {"day":5,"results":{"Reading":31}},
+            {"day":6,"results":{"Reading":32}},
+            {"day":7,"results":{"Reading":34}},
+            {"day":8,"results":{"Reading":30}},
+            {"day":9,"results":{"Reading":31}},
+            {"day":10,"results":{"Reading":32}},
+            {"day":11,"results":{"Reading":34}},
+            {"day":12,"results":{"Reading":30}},
+            {"day":13,"results":{"Reading":31}},
+            {"day":14,"results":{"Reading":32}},
+            {"day":15,"results":{"Reading":0}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_orionpages",
+      "memberships": [
+        {
+          "group": "read-30-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Reading":31}},
+            {"day":2,"results":{"Reading":32}},
+            {"day":3,"results":{"Reading":34}},
+            {"day":4,"results":{"Reading":30}},
+            {"day":5,"results":{"Reading":31}},
+            {"day":6,"results":{"Reading":32}},
+            {"day":7,"results":{"Reading":34}},
+            {"day":8,"results":{"Reading":30}},
+            {"day":9,"results":{"Reading":31}},
+            {"day":10,"results":{"Reading":32}},
+            {"day":11,"results":{"Reading":34}},
+            {"day":12,"results":{"Reading":30}},
+            {"day":13,"results":{"Reading":31}},
+            {"day":14,"results":{"Reading":32}},
+            {"day":15,"results":{"Reading":0}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_haleychapters",
+      "memberships": [
+        {
+          "group": "read-30-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Reading":24}},
+            {"day":2,"results":{"Reading":20}},
+            {"day":5,"results":{"Reading":24}},
+            {"day":6,"results":{"Reading":20}},
+            {"day":7,"results":{"Reading":22}},
+            {"day":9,"results":{"Reading":24}},
+            {"day":10,"results":{"Reading":20}},
+            {"day":11,"results":{"Reading":22}},
+            {"day":13,"results":{"Reading":24}},
+            {"day":14,"results":{"Reading":20}},
+            {"day":15,"results":{"Reading":22}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_benjibooks",
+      "memberships": [
+        {
+          "group": "read-30-demo",
+          "joinDay": 3,
+          "checkIns": [
+            {"day":3,"results":{"Reading":32}},
+            {"day":4,"results":{"Reading":34}},
+            {"day":5,"results":{"Reading":30}},
+            {"day":6,"results":{"Reading":31}},
+            {"day":7,"results":{"Reading":32}},
+            {"day":8,"results":{"Reading":34}},
+            {"day":9,"results":{"Reading":30}},
+            {"day":10,"results":{"Reading":31}},
+            {"day":11,"results":{"Reading":32}},
+            {"day":12,"results":{"Reading":34}},
+            {"day":13,"results":{"Reading":30}},
+            {"day":14,"results":{"Reading":31}},
+            {"day":15,"results":{"Reading":8}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_nadiaoffline",
+      "memberships": [
+        {
+          "group": "digital-detox-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Recreational screen time":63}},
+            {"day":2,"results":{"Recreational screen time":63}},
+            {"day":3,"results":{"Recreational screen time":63}},
+            {"day":4,"results":{"Recreational screen time":63}},
+            {"day":6,"results":{"Recreational screen time":63}},
+            {"day":7,"results":{"Recreational screen time":63}},
+            {"day":8,"results":{"Recreational screen time":63}},
+            {"day":9,"results":{"Recreational screen time":63}},
+            {"day":11,"results":{"Recreational screen time":63}},
+            {"day":12,"results":{"Recreational screen time":63}},
+            {"day":13,"results":{"Recreational screen time":63}},
+            {"day":14,"results":{"Recreational screen time":63}},
+            {"day":16,"results":{"Recreational screen time":63}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_elliotquiet",
+      "memberships": [
+        {
+          "group": "digital-detox-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Recreational screen time":78}},
+            {"day":2,"results":{"Recreational screen time":76}},
+            {"day":3,"results":{"Recreational screen time":73}},
+            {"day":5,"results":{"Recreational screen time":68}},
+            {"day":6,"results":{"Recreational screen time":66}},
+            {"day":7,"results":{"Recreational screen time":63}},
+            {"day":8,"results":{"Recreational screen time":61}},
+            {"day":10,"results":{"Recreational screen time":56}},
+            {"day":11,"results":{"Recreational screen time":53}},
+            {"day":12,"results":{"Recreational screen time":51}},
+            {"day":13,"results":{"Recreational screen time":48}},
+            {"day":14,"results":{"Recreational screen time":46}},
+            {"day":15,"results":{"Recreational screen time":43}},
+            {"day":16,"results":{"Recreational screen time":41}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_zaraunplugged",
+      "memberships": [
+        {
+          "group": "digital-detox-demo",
+          "joinDay": 1,
+          "checkIns": [
+            {"day":1,"results":{"Recreational screen time":43}},
+            {"day":2,"results":{"Recreational screen time":45}},
+            {"day":3,"results":{"Recreational screen time":48}},
+            {"day":4,"results":{"Recreational screen time":51}},
+            {"day":5,"results":{"Recreational screen time":53}},
+            {"day":6,"results":{"Recreational screen time":56}},
+            {"day":7,"results":{"Recreational screen time":59}},
+            {"day":8,"results":{"Recreational screen time":61}},
+            {"day":9,"results":{"Recreational screen time":64}},
+            {"day":11,"results":{"Recreational screen time":69}},
+            {"day":13,"results":{"Recreational screen time":75}},
+            {"day":15,"results":{"Recreational screen time":80}}
+          ]
+        }
+      ]
+    },
+    {
+      "username": "demo_imaniwalks",
+      "memberships": [
+        {
+          "group": "digital-detox-demo",
+          "joinDay": 1,
+          "checkIns": [
+
+          ]
+        }
+      ]
+    }
+  ]
+}

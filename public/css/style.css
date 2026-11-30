@@ -855,3 +855,72 @@ button:disabled {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.leaderboard-your-rank {
+  min-height: 0;
+  margin-block: 16px;
+}
+
+.overall-table {
+  min-width: 48rem;
+}
+
+.overall-table th[scope="row"],
+.leaderboard-progress {
+  min-width: 8rem;
+}
+
+.leaderboard-progress progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--link);
+}
+
+.leaderboard-progress span {
+  display: block;
+  font-size: .85rem;
+}
+
+.leaderboard-demo {
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: .75rem;
+}
+
+.leaderboard-rank-1 td:first-child {
+  box-shadow: inset 3px 0 #ac832f;
+}
+
+.leaderboard-rank-2 td:first-child {
+  box-shadow: inset 3px 0 #8d949c;
+}
+
+.leaderboard-rank-3 td:first-child {
+  box-shadow: inset 3px 0 #a46544;
+}
+
+.leaderboard-scroll-hint {
+  display: none;
+}
+
+@media (max-width: 52rem) {
+  .leaderboard-scroll-hint {
+    display: block;
+    font-size: .875rem;
+  }
+
+  .overall-table th,
+  .overall-table td {
+    padding-inline: 8px;
+  }
+}
+
+.overall-table :is(th, td):first-child,
+.overall-table td:nth-child(3) {
+  white-space: nowrap;
+}
+
+.overall-table thead th:nth-child(3) {
+  min-width: 5rem;
+}

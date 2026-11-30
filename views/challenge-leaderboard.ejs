@@ -6,7 +6,7 @@
       <a href="/leaderboard">All leaderboards</a>
       <a href="/challenges/<%= challenge.id %>">Challenge details</a>
     </nav>
-    <h1><%= challenge.name %> leaderboard</h1>
+    <h1><%= challenge.name %> leaderboard<% if (challenge.isDemo) { %> · Demo<% } %></h1>
     <p>Scores include eligible days through <time datetime="<%= throughDate %>"><%= throughDate %></time> in New York.</p>
     <% if (rows.length === 0) { %>
       <p>No participants have joined yet.</p>
@@ -28,6 +28,7 @@
                 <td><%= row.rank ?? 'Unranked' %></td>
                 <th scope="row">
                   <%= row.username %>
+                  <% if (row.isDemo) { %><span class="leaderboard-demo">Demo</span><% } %>
                   <% if (row.isCurrentUser) { %><span>(You)</span><% } %>
                   <% if (row.hasLeft) { %><span>(Left)</span><% } %>
                 </th>

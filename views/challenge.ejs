@@ -3,7 +3,7 @@
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
     <a href="/challenges">Browse challenges</a>
-    <h1><%= challenge.name %></h1>
+    <h1><%= challenge.name %><% if (challenge.demoSeed) { %> (Demo)<% } %></h1>
     <p><%= challenge.category %> · <%= challenge.templateKey ? 'Locked In challenge' : 'Created by ' + (challenge.createdBy?.username || 'Unknown member') %></p>
     <p class="challenge-description"><%= challenge.description %></p>
     <p>

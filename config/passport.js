@@ -7,7 +7,7 @@ module.exports = function configurePassport(passport) {
   passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
     try {
       const user = await findUserByEmail(email, '+password +sessionVersion');
-      if (!user) return done(null, false, { message: 'Invalid email or password.' });
+      if (!user || user.demoSeed) return done(null, false, { message: 'Invalid email or password.' });
 
       if (!/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(user.password)) {
         return done(null, false, {
@@ -36,7 +36,7 @@ module.exports = function configurePassport(passport) {
       const user = await User.findById(account.id).select('+sessionVersion');
 
       // A password reset makes sessions issued with the old version invalid.
-      if (!user || (user.sessionVersion || 0) !== account.version) {
+      if (!user || user.demoSeed || (user.sessionVersion || 0) !== account.version) {
         return done(null, false);
       }
 

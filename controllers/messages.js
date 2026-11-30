@@ -96,7 +96,7 @@ exports.getInbox = async (req, res) => {
 exports.startPrivate = async (req, res) => {
   const username = textField(req.body?.username);
   const otherUser = username && username.length <= 100
-    ? await User.findOne({ username }).select('_id').lean()
+    ? await User.findOne({ username, demoSeed: { $exists: false } }).select('_id').lean()
     : null;
   if (!otherUser || String(otherUser._id) === req.user.id) {
     return res.status(404).send('Enter the exact username of another member.');
@@ -108,7 +108,7 @@ exports.getPrivate = async (req, res) => {
   if (req.params.id.toLowerCase() === req.user.id) return res.status(404).send('Conversation not found.');
   const [user, otherUser] = await Promise.all([
     User.findById(req.user.id).select('_id +blockedUsers').lean(),
-    User.findById(req.params.id).select('username +blockedUsers').lean()
+    User.findOne({ _id: req.params.id, demoSeed: { $exists: false } }).select('username +blockedUsers').lean()
   ]);
   if (!user || !otherUser) return res.status(404).send('Conversation not found.');
 
@@ -128,7 +128,7 @@ exports.sendPrivate = async (req, res) => {
   const body = textField(req.body?.body);
   const recipient = req.params.id.toLowerCase();
   if (!body || body.length > 2000) return res.status(400).send('Enter a message of 1 to 2,000 characters.');
-  if (recipient === req.user.id || !await User.exists({ _id: recipient })) {
+  if (recipient === req.user.id || !await User.exists({ _id: recipient, demoSeed: { $exists: false } })) {
     return res.status(404).send('Conversation not found.');
   }
 
@@ -152,7 +152,7 @@ exports.sendPrivate = async (req, res) => {
 };
 
 exports.blockUser = async (req, res) => {
-  const otherUser = await User.exists({ _id: req.params.id });
+  const otherUser = await User.exists({ _id: req.params.id, demoSeed: { $exists: false } });
   if (!otherUser || String(otherUser._id) === req.user.id) return res.status(404).send('Conversation not found.');
   await User.updateOne({ _id: req.user.id }, { $addToSet: { blockedUsers: otherUser._id } });
   res.redirect(303, '/inbox/private/' + otherUser._id);

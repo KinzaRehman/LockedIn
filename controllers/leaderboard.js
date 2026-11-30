@@ -2,6 +2,7 @@ const Challenge = require('../models/Challenge');
 const Participation = require('../models/Participation');
 const CheckIn = require('../models/CheckIn');
 const appDate = require('../utils/appDate');
+const templates = require('../config/challengeTemplates');
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
@@ -16,13 +17,13 @@ function scoreParticipation(challenge, participation, checkIns, today) {
     const date = checkIn.date;
     return date >= startDate && date <= endDate;
   });
-  if (eligibleCheckIns.length === 0) return { daysLogged: 0, score: null };
 
   const dailyScores = new Map(eligibleCheckIns.map(checkIn => [
     checkIn.date, CheckIn.calculateDailyPercentage(challenge.dailyKpis, checkIn.results)
   ]));
   let totalExpectedDays = 0;
   let weightedScore = 0;
+  let creditedDays = 0;
 
   // Use UTC midnights for date-only arithmetic so daylight saving cannot change the day count.
   const lastDay = Date.parse(endDate + 'T00:00:00Z');
@@ -46,51 +47,25 @@ function scoreParticipation(challenge, participation, checkIns, today) {
     const consistency = Math.min(daysLogged / expectedDays, 1);
     const weeklyScore = performance * consistency;
     weightedScore += weeklyScore * expectedDays;
+    creditedDays += Math.min(daysLogged, expectedDays);
     totalExpectedDays += expectedDays;
     day += eligibleDays * millisecondsPerDay;
   }
 
-  const score = totalExpectedDays ? weightedScore / totalExpectedDays : null;
-  return { daysLogged: eligibleCheckIns.length, score };
+  const daysLogged = eligibleCheckIns.length;
+  const score = daysLogged && totalExpectedDays ? weightedScore / totalExpectedDays : null;
+  const performance = creditedDays ? weightedScore / creditedDays : 0;
+  const consistency = totalExpectedDays ? creditedDays / totalExpectedDays * 100 : 0;
+  return { daysLogged, score, performance, consistency, totalExpectedDays };
 }
 
-exports.getLeaderboardIndex = async (req, res) => {
-  const challenges = await Challenge.find().select('name category').sort({ createdAt: -1, _id: -1 }).lean();
-  res.render('leaderboard', { title: 'Locked In', challenges });
-};
+// Some older usernames are email addresses. Keep those off the rankings.
+function displayUsername(user) {
+  if (!user?.username) return 'Unknown member';
+  return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(user.username) ? 'Member' : user.username;
+}
 
-exports.getChallengeLeaderboard = async (req, res) => {
-  const today = appDate();
-  const challenge = await Challenge.findById(req.params.id).select('name startDate endDate daysPerWeek dailyKpis').lean();
-  if (!challenge) return res.status(404).send('Challenge not found.');
-
-  const participations = await Participation.find({ challenge: challenge._id })
-    .select('user joinedAt leftAt').populate('user', 'username').lean();
-  const checkIns = await CheckIn.find({
-    participation: { $in: participations.map(row => row._id) },
-    date: { $gte: challenge.startDate, $lte: today < challenge.endDate ? today : challenge.endDate }
-  }).select('participation date results').lean();
-
-  const checkInsByParticipation = new Map();
-  for (const checkIn of checkIns) {
-    const id = String(checkIn.participation);
-    if (!checkInsByParticipation.has(id)) checkInsByParticipation.set(id, []);
-    checkInsByParticipation.get(id).push(checkIn);
-  }
-
-  const rows = participations.map(participation => {
-    const records = checkInsByParticipation.get(String(participation._id)) || [];
-    const { daysLogged, score } = scoreParticipation(challenge, participation, records, today);
-    return {
-      username: participation.user?.username || 'Unknown member',
-      isCurrentUser: String(participation.user?._id) === req.user.id,
-      hasLeft: Boolean(participation.leftAt),
-      daysLogged,
-      // Use the same precision for ranking and display.
-      percentage: score === null ? null : score.toFixed(1)
-    };
-  });
-
+function rankRows(rows) {
   rows.sort((first, second) =>
     (Number(second.percentage ?? -1) - Number(first.percentage ?? -1)) ||
     first.username.localeCompare(second.username)
@@ -107,10 +82,139 @@ exports.getChallengeLeaderboard = async (req, res) => {
     row.rank = rank;
     previousPercentage = row.percentage;
   }
+}
+
+function average(values) {
+  return values.length ? values.reduce((total, value) => total + value, 0) / values.length : 0;
+}
+
+exports.getLeaderboardIndex = async (req, res) => {
+  const today = appDate();
+  const selected = req.query.challenge === undefined ? '' : req.query.challenge;
+  if (selected !== '' && !templates.some(template => template.key === selected)) {
+    return res.status(400).send('Choose a challenge from the leaderboard filter.');
+  }
+
+  const filter = selected ? { templateKey: selected } : {};
+  const challenges = await Challenge.find(filter)
+    .select('name category templateKey demoSeed startDate endDate daysPerWeek dailyKpis')
+    .sort({ createdAt: -1, _id: -1 }).lean();
+  const groups = challenges.filter(challenge => challenge.templateKey);
+  const groupsById = new Map(groups.map(group => [String(group._id), group]));
+  const memberships = await Participation.find({ challenge: { $in: groups.map(group => group._id) } })
+    .select('user challenge joinedAt leftAt').populate('user', 'username demoSeed').lean();
+  const checkIns = await CheckIn.find({
+    participation: { $in: memberships.map(membership => membership._id) },
+    date: { $lte: today }
+  }).select('participation date results').lean();
+
+  const checkInsByMembership = new Map();
+  for (const checkIn of checkIns) {
+    const membershipId = String(checkIn.participation);
+    if (!checkInsByMembership.has(membershipId)) checkInsByMembership.set(membershipId, []);
+    checkInsByMembership.get(membershipId).push(checkIn);
+  }
+
+  const members = new Map();
+  for (const membership of memberships) {
+    if (!membership.user) continue;
+    const userId = String(membership.user._id);
+    const group = groupsById.get(String(membership.challenge));
+    const records = checkInsByMembership.get(String(membership._id)) || [];
+    const summary = scoreParticipation(group, membership, records, today);
+    const duration = (Date.parse(group.endDate) - Date.parse(group.startDate)) / millisecondsPerDay + 1;
+
+    if (!members.has(userId)) {
+      members.set(userId, {
+        username: displayUsername(membership.user),
+        isDemo: Boolean(membership.user.demoSeed),
+        isCurrentUser: userId === req.user.id,
+        byTemplate: new Map(),
+        daysLogged: 0,
+        duration: 0
+      });
+    }
+
+    const member = members.get(userId);
+    if (!member.byTemplate.has(group.templateKey)) {
+      member.byTemplate.set(group.templateKey, { name: group.name, summaries: [] });
+    }
+    if (summary.totalExpectedDays > 0) member.byTemplate.get(group.templateKey).summaries.push(summary);
+    member.daysLogged += summary.daysLogged;
+    member.duration += duration;
+  }
+
+  const rows = [];
+  for (const member of members.values()) {
+    const joinedTemplates = [...member.byTemplate.values()];
+    // Average the groups within a template first, so repeating it doesn't give it extra weight.
+    const templateScores = [];
+    const performanceValues = [];
+    const consistencyValues = [];
+    for (const { summaries } of joinedTemplates) {
+      if (!summaries.length) continue;
+      templateScores.push(average(summaries.map(group => group.score ?? 0)));
+      performanceValues.push(average(summaries.map(group => group.performance)));
+      consistencyValues.push(average(summaries.map(group => group.consistency)));
+    }
+    rows.push({
+      username: member.username,
+      isDemo: member.isDemo,
+      isCurrentUser: member.isCurrentUser,
+      challengeNames: joinedTemplates.map(template => template.name).sort(),
+      daysLogged: member.daysLogged,
+      duration: member.duration,
+      percentage: member.daysLogged ? average(templateScores).toFixed(1) : null,
+      performance: member.daysLogged ? average(performanceValues).toFixed(1) : null,
+      consistency: consistencyValues.length ? average(consistencyValues).toFixed(1) : null
+    });
+  }
+  rankRows(rows);
+
+  res.render('leaderboard', {
+    title: 'Locked In', challenges, templates, selected, rows,
+    yourRow: rows.find(row => row.isCurrentUser)
+  });
+};
+
+exports.getChallengeLeaderboard = async (req, res) => {
+  const today = appDate();
+  const challenge = await Challenge.findById(req.params.id).select('name startDate endDate daysPerWeek dailyKpis demoSeed').lean();
+  if (!challenge) return res.status(404).send('Challenge not found.');
+
+  const participations = await Participation.find({ challenge: challenge._id })
+    .select('user joinedAt leftAt').populate('user', 'username demoSeed').lean();
+  const checkIns = await CheckIn.find({
+    participation: { $in: participations.map(row => row._id) },
+    date: { $gte: challenge.startDate, $lte: today < challenge.endDate ? today : challenge.endDate }
+  }).select('participation date results').lean();
+
+  const checkInsByParticipation = new Map();
+  for (const checkIn of checkIns) {
+    const id = String(checkIn.participation);
+    if (!checkInsByParticipation.has(id)) checkInsByParticipation.set(id, []);
+    checkInsByParticipation.get(id).push(checkIn);
+  }
+
+  const rows = participations.map(participation => {
+    const records = checkInsByParticipation.get(String(participation._id)) || [];
+    const { daysLogged, score } = scoreParticipation(challenge, participation, records, today);
+    return {
+      username: displayUsername(participation.user),
+      isDemo: Boolean(participation.user?.demoSeed),
+      isCurrentUser: String(participation.user?._id) === req.user.id,
+      hasLeft: Boolean(participation.leftAt),
+      daysLogged,
+      // Use the same precision for ranking and display.
+      percentage: score === null ? null : score.toFixed(1)
+    };
+  });
+
+  rankRows(rows);
 
   res.render('challenge-leaderboard', {
     title: 'Locked In',
-    challenge: { id: challenge._id, name: challenge.name },
+    challenge: { id: challenge._id, name: challenge.name, isDemo: Boolean(challenge.demoSeed) },
     rows,
     throughDate: today < challenge.endDate ? today : challenge.endDate
   });

@@ -100,7 +100,7 @@ exports.postForgotPassword = async (req, res) => {
   }
 
   const user = await findUserByEmail(email);
-  if (user) {
+  if (user && !user.demoSeed) {
     // Send the raw token in the link and save only its hash.
     const token = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(token).digest('hex');
@@ -159,7 +159,8 @@ exports.postResetPassword = async (req, res) => {
   // Consume the token and change the password in one write.
   const user = await User.findOneAndUpdate({
     passwordResetToken: createHash('sha256').update(token).digest('hex'),
-    passwordResetExpires: { $gt: new Date() }
+    passwordResetExpires: { $gt: new Date() },
+    demoSeed: { $exists: false }
   }, {
     $set: { password: await bcrypt.hash(password, 12) },
     $unset: { passwordResetToken: 1, passwordResetExpires: 1 },

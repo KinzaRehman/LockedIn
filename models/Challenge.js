@@ -21,6 +21,7 @@ const challengeSchema = new mongoose.Schema({
     index: true,
     required: function () { return !this.templateKey; }
   },
+  demoSeed: String,
   templateKey: { type: String, immutable: true },
   name: { type: String, required: true, maxlength: 100 },
   category: { type: String, required: true, maxlength: 60 },
