@@ -1,47 +1,108 @@
+
 <%- include('partials/header') %>
+
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
+
   <main class="questionnaire">
-    <h1>5 questions to help you Lock In</h1>
-    <p>Take a moment to think about your goals and what you can commit to.</p>
-    <p class="questionnaire-note">Use these questions to reflect.</p>
+    <h1>9 questions to help you Lock In</h1>
+
     <form method="post" action="/questionnaire">
       <%- include('partials/csrf') %>
       <%- include('partials/alerts') %>
+
       <ol class="questionnaire-questions">
+
+<!-- Question 1 -->
+<li class="questionnaire-question">
+  <fieldset>
+    <legend>1. What are you locking in for?</legend>
+
+    <input type="hidden" name="hasCategoryFields" value="yes">
+
+    <% categories.forEach(category => { %>
+      <label class="category-option">
+        <input
+          type="checkbox"
+          name="category"
+          value="<%= category %>"
+          <%= (answers.category || []).includes(category) ? 'checked' : '' %>
+        >
+        <%= category %>
+      </label>
+    <% }); %>
+
+  </fieldset>
+</li>
+
+
+        
+
+           
+
+        <!-- Question 2 -->
+        <!-- <li class="questionnaire-question">
+          <label for="goal">2. What do you want to achieve?</label>
+          <textarea id="goal" name="goal" rows="3" maxlength="2000"><%= answers.goal || '' %></textarea>
+        </li> --> 
+ 
+        <!-- Question 3 -->
         <li class="questionnaire-question">
-          <label for="goal">1. What are you locking in for?</label>
-          <p id="goal-help">What's one goal you want to achieve or habit you want to build?</p>
-          <textarea id="goal" name="goal" rows="3" maxlength="2000" aria-describedby="goal-help"><%= answers.goal || '' %></textarea>
+          <label for="motivation">3. Why does it matter to you?</label>
+          <textarea id="motivation" name="motivation" rows="3" maxlength="2000"><%= answers.motivation || '' %></textarea>
         </li>
+
+        <!-- Question 4 -->
         <li class="questionnaire-question">
-          <label for="motivation">2. What's motivating you to make this change?</label>
-          <p id="motivation-help">Why does this goal matter to you right now?</p>
-          <textarea id="motivation" name="motivation" rows="3" maxlength="2000" aria-describedby="motivation-help"><%= answers.motivation || '' %></textarea>
+          <label for="deadline">4. When do you want to achieve it?</label>
+          <input type="date" id="deadline" name="deadline"
+            value="<%= answers.deadline || '' %>">
         </li>
+
+        <!-- Question 5
         <li class="questionnaire-question">
-          <label for="commitment-days">3. How many days a week can you realistically commit?</label>
-          <p id="commitment-days-help">Choose 1–7 days. Consistency matters more than perfection.</p>
-          <select id="commitment-days" name="commitmentDays" aria-describedby="commitment-days-help">
+          <label for="improvement">5. What areas do you need to improve?</label>
+          <textarea id="improvement" name="improvement" rows="3" maxlength="2000"><%= answers.improvement || '' %></textarea>
+        </li> --> 
+
+        <!-- Question 6 -->
+        <li class="questionnaire-question">
+          <label for="action">6. What daily actions will get you there?</label>
+          <textarea id="action" name="action" rows="3" maxlength="2000"><%= answers.action || '' %></textarea>
+        </li>
+
+        <!-- Question 7 -->
+        <li class="questionnaire-question">
+          <label for="commitment-days">7. How many days a week can you commit?</label>
+          <select id="commitment-days" name="commitmentDays">
             <option value="">Choose days per week</option>
+
             <% for (let days = 1; days <= 7; days++) { %>
-              <option value="<%= days %>"<% if (Number(answers.commitmentDays) === days) { %> selected<% } %>><%= days %> <%= days === 1 ? 'day' : 'days' %></option>
+              <option value="<%= days %>"
+                <% if (Number(answers.commitmentDays) === days) { %> selected <% } %>>
+                <%= days %> <%= days === 1 ? 'day' : 'days' %>
+              </option>
             <% } %>
           </select>
         </li>
+
+        <!-- Question 8 -->
         <li class="questionnaire-question">
-          <label for="obstacle">4. What's your biggest obstacle to staying consistent?</label>
-          <p id="obstacle-help">Motivation, time, distractions, procrastination, or something else?</p>
-          <textarea id="obstacle" name="obstacle" rows="3" maxlength="2000" aria-describedby="obstacle-help"><%= answers.obstacle || '' %></textarea>
+          <label for="obstacle">8. What's holding you back?</label>
+          <textarea id="obstacle" name="obstacle" rows="3" maxlength="2000"><%= answers.obstacle || '' %></textarea>
         </li>
+
+        <!-- Question 9 -->
         <li class="questionnaire-question">
-          <label for="action">5. What does showing up for yourself look like?</label>
-          <p id="action-help">What's one small, measurable action you can take to make progress?</p>
-          <textarea id="action" name="action" rows="3" maxlength="2000" aria-describedby="action-help"><%= answers.action || '' %></textarea>
+          <label for="accountability">9. How do you want to be held accountable?</label>
+          <textarea id="accountability" name="accountability" rows="3" maxlength="2000"><%= answers.accountability || '' %></textarea>
         </li>
+
       </ol>
+
       <button type="submit">Save and continue</button>
     </form>
   </main>
 </div>
+
 <%- include('partials/footer') %>
