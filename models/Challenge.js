@@ -16,7 +16,9 @@ const screeningQuestionSchema = new mongoose.Schema({
 
 const challengeSchema = new mongoose.Schema({
   createdBy: {
-    type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true,
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    index: true,
     required: function () { return !this.templateKey; }
   },
   templateKey: { type: String, immutable: true },
@@ -32,7 +34,7 @@ const challengeSchema = new mongoose.Schema({
   screeningQuestions: { type: [screeningQuestionSchema], validate: rows => rows.length <= 10 }
 }, { timestamps: true, optimisticConcurrency: true });
 
-// Only predefined groups share this unique date rule. Custom challenges can start on the same day.
+// keep one group per template and date without limiting custom challenges
 challengeSchema.index({ templateKey: 1, startDate: 1 }, {
   unique: true, partialFilterExpression: { templateKey: { $exists: true } }
 });

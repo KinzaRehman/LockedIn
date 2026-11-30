@@ -10,7 +10,9 @@ const { addToken, checkToken } = require('../middleware/csrf');
 const router = express.Router();
 router.use(ensureAuth);
 router.param('id', (req, res, next, id) => {
-  if (!mongoose.isObjectIdOrHexString(id)) return res.status(404).send('Challenge not found.');
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(404).send('Challenge not found.');
+  }
   next();
 });
 

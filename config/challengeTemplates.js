@@ -9,7 +9,7 @@ const nutrition = {
   label: 'Personal nutrition goal', unit: 'goal', target: 1, targetType: 'minimum', personalGoal: true
 };
 
-module.exports = [
+const templates = [
   {
     key: '75-hard', name: '75 Hard', category: '75-Day Challenges', icon: 'mountain', duration: 75,
     description: 'Build a daily routine with movement, reading, and time offline.',
@@ -40,4 +40,6 @@ module.exports = [
     description: 'Make more room for time offline.',
     dailyKpis: [screenTime(60)]
   }
-].map(template => ({ ...template, daysPerWeek: 7, screeningQuestions: [] }));
+];
+
+module.exports = templates.map(template => ({ ...template, daysPerWeek: 7, screeningQuestions: [] }));

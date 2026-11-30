@@ -70,8 +70,13 @@ exports.getInbox = async (req, res) => {
   const privateConversations = new Map();
   for (const record of records) {
     const otherUser = String(record.sender?._id) === req.user.id ? record.recipient : record.sender;
-    if (!otherUser || privateConversations.has(String(otherUser._id))) continue;
-    privateConversations.set(String(otherUser._id), {
+    if (!otherUser) continue;
+
+    const otherUserId = String(otherUser._id);
+    // messages are newest first, so keep the first one we find for this member
+    if (privateConversations.has(otherUserId)) continue;
+
+    privateConversations.set(otherUserId, {
       user: otherUser,
       timestamp: record.createdAt.toISOString(),
       displayTime: newYorkTimestamp.format(record.createdAt)

@@ -30,8 +30,9 @@
       <% } else { %>
         <ul class="challenge-list outline-sections">
           <% for (const group of groups) { %>
+            <% const memberLabel = group.participantCount === 1 ? 'participant' : 'participants'; %>
             <li class="outline-region">
-              <p><time datetime="<%= group.startDate %>"><%= group.startDate %></time> · <%= group.participantCount %> <%= group.participantCount === 1 ? 'participant' : 'participants' %></p>
+              <p><time datetime="<%= group.startDate %>"><%= group.startDate %></time> · <%= group.participantCount %> <%= memberLabel %></p>
               <form class="message-action" method="post" action="/challenges/templates/<%= template.key %>/join">
                 <%- include('partials/csrf') %>
                 <input type="hidden" name="startDate" value="<%= group.startDate %>">

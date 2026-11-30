@@ -19,7 +19,8 @@ for (const section of document.querySelectorAll('[data-challenge-rows]')) {
     if (rows.children.length >= 10) return;
     rows.append(template.content.cloneNode(true));
     updateButtons();
-    rows.lastElementChild.querySelector('input:not([type="hidden"])').focus();
+    const newRow = rows.lastElementChild;
+    newRow.querySelector('input:not([type="hidden"])').focus();
   });
 
   rows.addEventListener('click', event => {

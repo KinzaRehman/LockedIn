@@ -6,12 +6,16 @@ const appDate = require('../utils/appDate');
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
 function scoreParticipation(challenge, participation, checkIns, today) {
-  const startDate = [challenge.startDate, appDate(participation.joinedAt)].sort().at(-1);
+  const joinedDate = appDate(participation.joinedAt);
+  const startDate = joinedDate > challenge.startDate ? joinedDate : challenge.startDate;
   const endDates = [challenge.endDate, today];
   if (participation.leftAt) endDates.push(appDate(participation.leftAt));
   const endDate = endDates.sort()[0];
 
-  const eligibleCheckIns = checkIns.filter(checkIn => checkIn.date >= startDate && checkIn.date <= endDate);
+  const eligibleCheckIns = checkIns.filter(checkIn => {
+    const date = checkIn.date;
+    return date >= startDate && date <= endDate;
+  });
   if (eligibleCheckIns.length === 0) return { daysLogged: 0, score: null };
 
   const dailyScores = new Map(eligibleCheckIns.map(checkIn => [
