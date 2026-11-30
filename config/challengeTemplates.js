@@ -1,5 +1,6 @@
 // Starter challenge definitions used by the catalog, join flow, and development seed.
-// Movement and reading use minimum targets. Screen time uses a maximum.
+// minimum and amximum based on goal type, less than / greater than?
+
 const movement = minutes => ({ label: 'Intentional movement', unit: 'minutes', target: minutes, targetType: 'minimum' });
 const reading = minutes => ({ label: 'Reading', unit: 'minutes', target: minutes, targetType: 'minimum' });
 const screenTime = minutes => ({ label: 'Recreational screen time', unit: 'minutes', target: minutes, targetType: 'maximum' });
