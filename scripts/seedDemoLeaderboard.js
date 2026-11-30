@@ -120,7 +120,7 @@ async function removeDemo(session) {
   const ownedChallenges = await Challenge.exists({ createdBy: { $in: users } }).session(session);
   const responses = await QuestionnaireResponse.exists({ user: { $in: users } }).session(session);
 
-  // Leave everything in place if the demo data has links outside the seed.
+  // leave everything in place if the demo data has links outside the seed
   if (mixedMembership || messages || blocks || ownedChallenges || responses) {
     throw new SeedError('Demo records have other activity linked to them. No records were removed.');
   }
@@ -158,7 +158,7 @@ async function main() {
     await mongoose.connection.transaction(removeDemo);
     console.log('Demo dataset removed from locked-in-ejs-dev.');
   } else {
-    // These accounts never sign in. The password is random and never printed.
+    // give demo accounts a random password that stays out of the logs
     const password = await bcrypt.hash(randomBytes(32).toString('hex'), 12);
     await mongoose.connection.transaction(session => loadDemo(session, requestedDate, password));
     console.log('Demo dataset loaded in locked-in-ejs-dev.');

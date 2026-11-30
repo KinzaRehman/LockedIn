@@ -1,4 +1,4 @@
-// Browse starter and community challenges, join starter groups, and manage custom challenges.
+// browse starter and community challenges, join starter groups, and manage custom challenges
 const mongoose = require('mongoose');
 const Challenge = require('../models/Challenge');
 const Participation = require('../models/Participation');
@@ -7,7 +7,7 @@ const appDate = require('../utils/appDate');
 const parseFormNumber = require('../utils/parseFormNumber');
 const templates = require('../config/challengeTemplates');
 
-// Check that a date from the form is a real calendar day.
+// check that a date from the form is a real calendar day
 function calendarDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(value + 'T00:00:00Z');
@@ -16,12 +16,12 @@ function calendarDate(value) {
 }
 
 function withDuration(challenge) {
-  // Date-only values count whole calendar days, including the last day.
+  // date-only values count whole calendar days, including the last day
   const duration = (calendarDate(challenge.endDate) - calendarDate(challenge.startDate)) / 86400000 + 1;
   return { ...challenge, duration };
 }
 
-// Turn the repeated form inputs into KPI and screening-question rows.
+// turn the repeated form inputs into KPI and screening-question rows
 function formFields(body = {}) {
   const text = value => typeof value === 'string' ? value.trim() : '';
   const values = name => Array.isArray(body[name]) ? body[name] : body[name] === undefined ? [] : [body[name]];
@@ -49,7 +49,7 @@ function formFields(body = {}) {
   };
 }
 
-// Return the first problem so the form can show it beside the user’s entries.
+// show the first error without losing the form entries
 function validateChallenge(fields, existing) {
   if (!fields.name || !fields.description || !fields.category ||
       fields.name.length > 100 || fields.description.length > 2000 || fields.category.length > 60) {
@@ -82,7 +82,7 @@ function validateChallenge(fields, existing) {
     return 'Use up to 10 screening questions of at most 300 characters each. Remove any question you want to leave out.';
   }
 
-  // Keep IDs for existing rows and let Mongoose assign IDs to new rows.
+  // keep IDs for existing rows and let Mongoose assign IDs to new rows
   for (const key of ['dailyKpis', 'screeningQuestions']) {
     const allowedIds = new Set(existing?.[key].map(row => String(row._id)));
     const submittedIds = fields[key].map(row => row._id).filter(Boolean);
@@ -93,7 +93,7 @@ function validateChallenge(fields, existing) {
   return '';
 }
 
-// Convert form numbers and let MongoDB assign IDs to new rows.
+// convert form numbers and let MongoDB assign IDs to new rows
 function prepareForSave(fields) {
   fields.daysPerWeek = Number(fields.daysPerWeek);
   for (const kpi of fields.dailyKpis) {
@@ -106,8 +106,7 @@ function prepareForSave(fields) {
   return fields;
 }
 
-// Load starter cards from config and open community challenges from MongoDB.
-// Load a challenge and decide which actions the current user can take.
+// load starter cards from config and open community challenges from MongoDB
 exports.getChallenges = async (req, res) => {
   const sections = ['75-Day Challenges', 'Build a Daily Habit'].map(name => ({
     name,
@@ -119,7 +118,7 @@ exports.getChallenges = async (req, res) => {
   res.render('challenge-templates', { title: 'Locked In', sections, community });
 };
 
-// Show a starter preview and count current members for each upcoming group.
+// show a starter preview and count current members for each upcoming group
 async function renderTemplate(res, template, error = '', status = 200) {
   const today = appDate();
   const groups = await Challenge.find({ templateKey: template.key, startDate: { $gte: today }, demoSeed: { $exists: false } })
@@ -139,14 +138,14 @@ async function renderTemplate(res, template, error = '', status = 200) {
   return res.status(status).render('challenge-template', { title: 'Locked In', template, groups, today, error });
 }
 
-// Look up a starter by its URL key before showing its preview.
+// look up a starter by its URL key before showing its preview
 exports.getTemplate = async (req, res) => {
   const template = templates.find(item => item.key === req.params.key);
   if (!template) return res.status(404).send('Challenge not found.');
   return renderTemplate(res, template);
 };
 
-// Join or create the group for the selected date without allowing overlapping memberships.
+// join or create the group for the selected date without allowing overlapping memberships
 exports.joinTemplate = async (req, res) => {
   const template = templates.find(item => item.key === req.params.key);
   if (!template) return res.status(404).send('Challenge not found.');
@@ -183,7 +182,7 @@ exports.joinTemplate = async (req, res) => {
     }).session(session);
     if (overlapping) return { error: 'You already joined this challenge for dates that overlap.', status: 409 };
 
-    // use the same user record so two joins can't both pass the overlap check
+    // use the same user record so two joins cannot both pass the overlap check
     await User.updateOne({ _id: userId }, { $inc: { __v: 1 } }, { session, timestamps: false });
     const joinedAt = new Date();
     if (!challenge) {
@@ -208,7 +207,7 @@ exports.joinTemplate = async (req, res) => {
   try {
     result = await joinGroup();
   } catch (error) {
-    // Another member may have created this dated group first.
+    // another member may have created this dated group first
     if (error.code !== 11000 || !error.keyPattern?.templateKey) throw error;
     result = await joinGroup();
   }
@@ -217,14 +216,14 @@ exports.joinTemplate = async (req, res) => {
   res.redirect(303, '/dashboard#challenge-' + result.id);
 };
 
-// Show the challenge form with one blank KPI row.
+// show the challenge form with one blank KPI row
 exports.getNewChallenge = (req, res) => {
   res.render('challenge-form', {
     title: 'Locked In', editing: false, challenge: { dailyKpis: [{}], screeningQuestions: [{}] }
   });
 };
 
-// Save a custom challenge under the signed-in user’s account.
+// save the custom challenge with the current user as its creator
 exports.createChallenge = async (req, res) => {
   const fields = formFields(req.body);
   const error = validateChallenge(fields);
@@ -236,6 +235,7 @@ exports.createChallenge = async (req, res) => {
   res.redirect(303, '/challenges/' + challenge.id);
 };
 
+// set which actions the current member can take
 exports.getChallenge = async (req, res) => {
   const challenge = await Challenge.findById(req.params.id).populate('createdBy', 'username').lean();
   if (!challenge || (challenge.demoSeed && !req.app.locals.showDemoData)) {
@@ -255,7 +255,7 @@ exports.getChallenge = async (req, res) => {
   });
 };
 
-// Check ownership once for the edit and delete routes.
+// check ownership once for the edit and delete routes
 async function findOwnedChallenge(req, res, next) {
   const challenge = await Challenge.findById(req.params.id);
   if (!challenge) return res.status(404).send('Challenge not found.');
@@ -269,12 +269,12 @@ async function findOwnedChallenge(req, res, next) {
 
 exports.ensureOwner = findOwnedChallenge;
 
-// Fill the shared challenge form with the creator’s saved values.
+// fill the edit form with the saved challenge values
 exports.getEditChallenge = (req, res) => {
   res.render('challenge-form', { title: 'Locked In', editing: true, challenge: req.challenge });
 };
 
-// Save edits while preserving requirements once someone has joined.
+// save edits while preserving requirements once someone has joined
 exports.updateChallenge = async (req, res) => {
   const challenge = req.challenge;
   if (req.body?.version !== String(challenge.__v)) {
@@ -295,7 +295,7 @@ exports.updateChallenge = async (req, res) => {
     });
   }
 
-  // After the first join, only the descriptive fields can change.
+  // after the first join, only the descriptive fields can change
   if (challenge.firstJoinedAt) {
     challenge.set({ name: fields.name, category: fields.category, description: fields.description });
   } else {
@@ -312,9 +312,9 @@ exports.updateChallenge = async (req, res) => {
   res.redirect(303, '/challenges/' + challenge.id);
 };
 
-// Delete only a challenge owned by this user that has never had a participant.
+// delete only a challenge owned by this user that has never had a participant
 exports.deleteChallenge = async (req, res) => {
-  // Check the lock in the delete itself, in case someone just joined.
+  // check the lock in the delete itself, in case someone just joined
   const result = await Challenge.deleteOne({
     _id: req.challenge.id, createdBy: req.user.id, firstJoinedAt: null
   });

@@ -1,22 +1,22 @@
-// Load and save the signed-in user’s private questionnaire answers.
+// load and save private answers for the signed in user
 const QuestionnaireResponse = require('../models/QuestionnaireResponse');
 
 const categories = QuestionnaireResponse.categories;
 const textFields = ['motivation', 'action', 'obstacle', 'accountability'];
 
-// Prefill the form with this user’s saved answers when they exist.
+// prefill the form with any saved answers
 exports.getQuestionnaire = async (req, res) => {
   const answers = await QuestionnaireResponse.findOne({ user: req.user.id }).lean();
   res.render('questionnaire', { title: 'Locked In', answers: answers || {}, categories });
 };
 
-// Validate the submitted answers before saving, and return the draft when something needs fixing.
+// validate the submitted answers before saving, and return the draft when something needs fixing
 exports.saveQuestionnaire = async (req, res) => {
   const body = req.body || {};
   const answers = {};
   let error = '';
 
-  // Only update answers sent by the visible form. Leave the old goal alone.
+  // save only visible answers and keep the old goal
   for (const field of textFields) {
     if (!Object.hasOwn(body, field)) continue;
     if (typeof body[field] !== 'string') {
@@ -27,7 +27,7 @@ exports.saveQuestionnaire = async (req, res) => {
     if (answers[field].length > 2000) error = 'Use up to 2,000 characters per written answer.';
   }
 
-  // Browsers skip unchecked boxes, so the marker tells us when to clear the list.
+  // browsers skip unchecked boxes, so the marker tells us when to clear the list
   if (body.hasCategoryFields === 'yes' || Object.hasOwn(body, 'category')) {
     const selected = [].concat(body.category ?? []);
     answers.category = [...new Set(selected.filter(category => categories.includes(category)))];

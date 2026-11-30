@@ -13,7 +13,7 @@ for (const section of document.querySelectorAll('[data-challenge-rows]')) {
     }
   }
 
-  // Clone empty fields so the whole challenge still submits as one HTML form.
+  // clone empty fields so the whole challenge still submits as one HTML form
   addButton.hidden = false;
   addButton.addEventListener('click', () => {
     if (rows.children.length >= 10) return;

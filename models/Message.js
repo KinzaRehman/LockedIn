@@ -18,7 +18,7 @@ const messageSchema = new mongoose.Schema({
   },
   createdAt: { type: Date, default: Date.now },
   deletedAt: Date,
-  // Ordinary message queries never select moderation data.
+  // ordinary message queries never select moderation data
   deletedBody: { type: String, select: false },
   reports: { type: [reportSchema], select: false }
 });

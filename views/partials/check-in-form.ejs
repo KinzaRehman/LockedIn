@@ -16,7 +16,7 @@
       </select>
     <% } else { %>
       <label for="<%= fieldId %>"><%= kpi.label %> (<%= kpi.targetType === 'minimum' ? 'at least' : 'at most' %> <%= kpi.target %> <%= kpi.unit %>)</label>
-      <%# A number input would hide an invalid submitted value. Keep it visible so the user can fix it. %>
+      <%# show the invalid value as text so it can be fixed %>
       <% if (error && value !== '' && (!Number.isFinite(Number(value)) || !/^-?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?$/i.test(String(value)))) { %>
         <input id="<%= fieldId %>" name="<%= field %>" type="text" inputmode="decimal" value="<%= value %>" required>
       <% } else { %>

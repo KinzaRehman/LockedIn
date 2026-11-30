@@ -11,10 +11,10 @@ const checkInSchema = new mongoose.Schema({
   results: { type: [resultSchema], validate: rows => rows.length >= 1 && rows.length <= 10 }
 }, { timestamps: true });
 
-// A second submission for the same day updates the original document.
+// A second submission for the same day updates the original document
 checkInSchema.index({ participation: 1, date: 1 }, { unique: true });
 
-// Share the unrounded daily score with both check-ins and leaderboards.
+// share the unrounded daily score with both check-ins and leaderboards
 checkInSchema.statics.calculateDailyPercentage = function (dailyKpis, results) {
   const values = new Map(results.map(result => [String(result.kpiId), result.actual]));
   const total = dailyKpis.reduce((sum, kpi) => {

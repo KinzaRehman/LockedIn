@@ -1,8 +1,8 @@
-// Limit repeated login, sign-up, and recovery attempts from the same IP address.
+// limit repeated login, sign-up, and recovery attempts from the same IP address
 const windowMs = 15 * 60 * 1000;
 const requests = new Map();
 
-// Use separate counters for login and sign-up and a shared counter for both recovery forms.
+// use separate counters for login and sign-up and a shared counter for both recovery forms
 const rules = {
   '/login': { bucket: 'login', limit: 10, view: 'login', action: 'login' },
   '/signup': { bucket: 'signup', limit: 5, view: 'signup', action: 'signup' },
@@ -10,7 +10,7 @@ const rules = {
   '/reset-password': { bucket: 'recovery', limit: 10, view: 'reset-password', action: 'recovery' }
 };
 
-// clear old counters so we don't keep a history of IP addresses
+// clear old counters so we do not keep a history of IP addresses
 const cleanup = setInterval(() => {
   for (const [key, entry] of requests) {
     if (entry.expires <= Date.now()) requests.delete(key);
@@ -18,7 +18,7 @@ const cleanup = setInterval(() => {
 }, windowMs);
 cleanup.unref();
 
-// Let the request continue until its counter reaches the limit for the current window.
+// let the request continue until its counter reaches the limit for the current window
 module.exports = function authRateLimit(req, res, next) {
   const { bucket, limit, view, action } = rules[req.route.path];
   const key = bucket + ':' + req.ip;

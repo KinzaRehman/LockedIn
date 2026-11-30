@@ -1,4 +1,4 @@
-// Load the root environment file before reading any server settings.
+// load the root environment file before reading any server settings
 require('dotenv').config({ quiet: true });
 
 const express = require('express');
@@ -38,7 +38,7 @@ async function startServer() {
   app.use(express.static(path.join(__dirname, 'public')));
   app.use(express.urlencoded({ extended: false }));
 
-  // The cookie holds a session ID. MongoDB holds the session itself.
+  // keep the session ID in the cookie and the session in MongoDB
   app.use(session({
     name: 'locked-in.sid',
     secret: process.env.SESSION_SECRET,
@@ -61,7 +61,7 @@ async function startServer() {
     res.locals.showSampleActivity = false;
     res.locals.error = '';
     res.locals.message = '';
-    // Account pages can contain personal details or recovery tokens.
+    // account pages can contain personal details or recovery tokens
     res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     next();
   });
@@ -83,7 +83,7 @@ async function startServer() {
 }
 
 startServer().catch(error => {
-  // Driver errors can include connection details. Log only the error type.
+  // log the error type to keep connection details private
   const message = !process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 ||
     !process.env.MONGO_URI ? error.message : error.name;
   console.error('Server startup failed:', message);

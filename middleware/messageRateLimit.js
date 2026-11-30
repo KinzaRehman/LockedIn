@@ -1,5 +1,5 @@
-// Limit how often a signed-in member can send, search, or report in the inbox.
-// Track short limits per account across all inbox threads in this server process.
+// limit how often a signed-in member can send, search, or report in the inbox
+// track short limits per account across all inbox threads in this server process
 const attempts = new Map();
 const windowMs = 60 * 1000;
 const cleanup = setInterval(() => {
@@ -9,7 +9,7 @@ const cleanup = setInterval(() => {
 }, windowMs);
 cleanup.unref();
 
-// Build a separate limit for each action using the window shared across inbox threads.
+// build a separate limit for each action using the window shared across inbox threads
 module.exports = function messageRateLimit(action, limit) {
   return (req, res, next) => {
     const key = action + ':' + req.user.id;

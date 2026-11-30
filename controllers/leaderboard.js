@@ -1,4 +1,4 @@
-// Calculate the overall and group rankings from saved check-ins.
+// calculate the overall and group rankings from saved check-ins
 const Challenge = require('../models/Challenge');
 const Participation = require('../models/Participation');
 const CheckIn = require('../models/CheckIn');
@@ -7,7 +7,7 @@ const templates = require('../config/challengeTemplates');
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
-// Score eligible days by week, then weight the weeks by expected check-ins.
+// score eligible days by week, then weight the weeks by expected check-ins
 function scoreParticipation(challenge, participation, checkIns, today) {
   const joinedDate = appDate(participation.joinedAt);
   const startDate = joinedDate > challenge.startDate ? joinedDate : challenge.startDate;
@@ -27,7 +27,7 @@ function scoreParticipation(challenge, participation, checkIns, today) {
   let weightedScore = 0;
   let creditedDays = 0;
 
-  // Use UTC midnights for date-only arithmetic so daylight saving cannot change the day count.
+  // use UTC midnights for date-only arithmetic so daylight saving cannot change the day count
   const lastDay = Date.parse(endDate + 'T00:00:00Z');
   let day = Date.parse(startDate + 'T00:00:00Z');
   while (day <= lastDay) {
@@ -61,14 +61,14 @@ function scoreParticipation(challenge, participation, checkIns, today) {
   return { daysLogged, score, performance, consistency, totalExpectedDays };
 }
 
-// Some older usernames are email addresses. Keep those off the rankings.
+// hide usernames that contain an email address
 function displayUsername(user) {
   if (!user?.username) return 'Unknown member';
   if (user.demoSeed) return user.username.replace(/^demo_/, '');
   return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(user.username) ? 'Member' : user.username;
 }
 
-// Give users with the same displayed score the same rank.
+// give users with the same displayed score the same rank
 function rankRows(rows) {
   rows.sort((first, second) =>
     (Number(second.percentage ?? -1) - Number(first.percentage ?? -1)) ||
@@ -88,12 +88,12 @@ function rankRows(rows) {
   }
 }
 
-// Use zero when there are no scores to average.
+// use zero when there are no scores to average
 function average(values) {
   return values.length ? values.reduce((total, value) => total + value, 0) / values.length : 0;
 }
 
-// Combine group scores by template so joining more groups does not add extra weight.
+// combine group scores by template so joining more groups does not add extra weight
 exports.getLeaderboardIndex = async (req, res) => {
   const today = appDate();
   const selected = req.query.challenge === undefined ? '' : req.query.challenge;
@@ -155,7 +155,7 @@ exports.getLeaderboardIndex = async (req, res) => {
   const rows = [];
   for (const member of members.values()) {
     const joinedTemplates = [...member.byTemplate.values()];
-    // Average the groups within a template first, so repeating it doesn't give it extra weight.
+    // average the groups within a template first, so repeating it does not give it extra weight
     const templateScores = [];
     const performanceValues = [];
     const consistencyValues = [];
@@ -186,7 +186,7 @@ exports.getLeaderboardIndex = async (req, res) => {
   });
 };
 
-// Rank the members of one start-date group or custom challenge.
+// rank the members of one start-date group or custom challenge
 exports.getChallengeLeaderboard = async (req, res) => {
   const today = appDate();
   const challenge = await Challenge.findById(req.params.id).select('name startDate endDate daysPerWeek dailyKpis demoSeed').lean();
@@ -218,7 +218,7 @@ exports.getChallengeLeaderboard = async (req, res) => {
       isCurrentUser: String(participation.user?._id) === req.user.id,
       hasLeft: Boolean(participation.leftAt),
       daysLogged,
-      // Use the same precision for ranking and display.
+      // use the same precision for ranking and display
       percentage: score === null ? null : score.toFixed(1)
     };
   });

@@ -13,7 +13,7 @@ const participationSchema = new mongoose.Schema({
   screeningAnswers: [screeningAnswerSchema]
 });
 
-// Keep one membership record even after the member leaves.
+// keep one membership record even after the member leaves
 participationSchema.index({ user: 1, challenge: 1 }, { unique: true });
 
 module.exports = mongoose.model('Participation', participationSchema);

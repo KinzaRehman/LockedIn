@@ -30,7 +30,7 @@ const challengeSchema = new mongoose.Schema({
   endDate: { type: String, required: true, index: true },
   firstJoinedAt: Date,
   daysPerWeek: { type: Number, required: true, min: 1, max: 7, validate: Number.isInteger },
-  // Mongoose gives each KPI and question its own ID.
+  // Mongoose gives each KPI and question its own ID
   dailyKpis: { type: [dailyKpiSchema], validate: rows => rows.length >= 1 && rows.length <= 10 },
   screeningQuestions: { type: [screeningQuestionSchema], validate: rows => rows.length <= 10 }
 }, { timestamps: true, optimisticConcurrency: true });

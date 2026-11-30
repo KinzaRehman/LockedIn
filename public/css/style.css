@@ -1,8 +1,8 @@
-/* Light mode sets the default colors. The theme toggle changes data-theme on <html>. */
+/* start with light colors and use data-theme to switch */
 :root {
   color-scheme: light;
 
-  /* Brand colors. */
+  /* brand colors */
   --black: #142030;
   --whale: #1E3442;
   --eggplant: #732553;
@@ -10,7 +10,7 @@
   --tan: #E9D8C8;
   --grauzone: #85A3B2;
 
-  /* Light theme roles. */
+  /* light theme roles */
   --bg: var(--tan);
   --surface: #F5ECE2;
   --text: var(--black);
@@ -56,7 +56,7 @@
   --focus: var(--strawberry);
 }
 
-/* Start with a shared font and page colors so each screen only adds what it needs. */
+/* start with a shared font and page colors so each screen only adds what it needs */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -68,7 +68,7 @@ a {
   color: var(--link);
 }
 
-/* Shared spacing for the header and footer. */
+/* shared spacing for the header and footer */
 .site-header,
 .site-footer {
   padding: 20px;
@@ -90,7 +90,7 @@ a {
   border-bottom: 1px solid var(--border);
 }
 
-/* The logo and name sit together on the left, with navigation and tools to the right. */
+/* the logo and name sit together on the left, with navigation and tools to the right */
 .site-header {
   padding: 18px 24px;
 }
@@ -169,7 +169,7 @@ nav {
   margin-top: 12px;
 }
 
-/* Sign up looks like a button so it stands out from the plain Log in link. */
+/* sign up looks like a button so it stands out from the plain Log in link */
 .site-header .site-signup {
   padding: 10px 18px;
   color: var(--btn-fg);
@@ -187,7 +187,7 @@ main {
   padding: 20px;
 }
 
-/* Keep account forms narrow enough to read, with space on each side. */
+/* keep account forms narrow enough to read, with space on each side */
 .auth {
   max-width: 360px;
   margin: 30px auto;
@@ -201,7 +201,7 @@ h2 {
   font-size: 20px;
 }
 
-/* Stack labels, inputs, and the submit button vertically. */
+/* stack labels, inputs, and the submit button vertically */
 form {
   display: flex;
   flex-direction: column;
@@ -244,7 +244,7 @@ a:hover {
   color: var(--link-hover);
 }
 
-/* Show an outline when someone tabs to a link or control. */
+/* show an outline when someone tabs to a link or control */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -254,7 +254,7 @@ button:disabled {
   cursor: wait;
 }
 
-/* Make error messages stand out. */
+/* make error messages stand out */
 [role='alert'] {
   color: var(--danger);
 }
@@ -313,7 +313,7 @@ button:disabled {
   font-size: 12px;
 }
 
-/* Let the content fill short pages so the footer stays at the bottom. */
+/* let the content fill short pages so the footer stays at the bottom */
 .site-layout {
   min-height: 100vh;
   min-height: 100dvh;
@@ -341,7 +341,7 @@ button:disabled {
   }
 }
 
-/* The theme script sets data-theme before the page paints. */
+/* the theme script sets data-theme before the page paints */
 .site-header .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -390,7 +390,7 @@ button:disabled {
   }
 }
 
-/* Hide the keyboard shortcut until it receives focus. */
+/* hide the keyboard shortcut until it receives focus */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -404,7 +404,7 @@ button:disabled {
   background: var(--surface);
 }
 
-/* Signed-in pages share the member navigation and content width. */
+/* signed-in pages share the member navigation and content width */
 .member-layout {
   max-width: 1000px;
   margin: 0 auto;
@@ -455,7 +455,7 @@ button:disabled {
   margin-top: 24px;
 }
 
-/* Landing page styles cover the intro, the steps, and the bottom sign-up section. */
+/* styles for the landing intro and steps */
 .landing {
   max-width: 1120px;
   margin: 0 auto;
@@ -624,7 +624,7 @@ button:disabled {
   }
 }
 
-/* Keep the questionnaire in one column with room for longer answers. */
+/* keep the questionnaire in one column with room for longer answers */
 .questionnaire {
   max-width: 640px;
   margin: 30px auto;
@@ -672,7 +672,7 @@ button:disabled {
   font-size: .9rem;
 }
 
-/* The leaning-in illustration carries the focus motif from the app icon. */
+/* the leaning-in illustration carries the focus motif from the app icon */
 .landing-focus-mark {
   display: block;
   width: 192px;

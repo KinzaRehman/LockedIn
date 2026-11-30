@@ -29,7 +29,7 @@ async function seedChallenges() {
   await connectDB();
   await Promise.all([User.init(), Challenge.init()]);
 
-  // Use a fixture account with an unknown password and a reserved email address.
+  // use a fixture account with an unknown password and a reserved email address
   const ownerId = new mongoose.Types.ObjectId('654d9a10819bbdeb00000001');
   await User.updateOne({
     _id: ownerId, username: 'Locked In Demo (seed)', email: 'locked-in-seed@example.invalid'
@@ -41,7 +41,7 @@ async function seedChallenges() {
   const startDate = appDate(new Date(now));
   const endDate = new Date(Date.parse(startDate + 'T00:00:00Z') + 6 * 86400000).toISOString().slice(0, 10);
 
-  // Fixed IDs let the script fill in missing samples without replacing edits.
+  // fixed IDs let the script fill in missing samples without replacing edits
   for (const [index, sample] of samples.entries()) {
     const [name, category, description, label, unit, target, targetType] = sample;
     const _id = new mongoose.Types.ObjectId('654d9a10819bbdeb0000010' + index);
@@ -57,7 +57,7 @@ async function seedChallenges() {
 }
 
 seedChallenges().catch(error => {
-  // Avoid printing Atlas connection details.
+  // avoid printing Atlas connection details
   console.error('Could not seed development challenges. Check NODE_ENV and MONGO_URI.', error.name);
   process.exitCode = 1;
 }).finally(() => mongoose.disconnect());

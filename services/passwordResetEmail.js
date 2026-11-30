@@ -1,4 +1,4 @@
-// Sends reset links through Resend when configured, or prints them in the terminal during local development.
+// sends reset links through Resend when configured, or prints them in the terminal during local development
 exports.sendPasswordReset = async (email, resetUrl) => {
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
     if (process.env.NODE_ENV === 'production') {
