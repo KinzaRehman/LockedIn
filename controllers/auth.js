@@ -47,10 +47,16 @@ exports.postSignup = async (req, res, next) => {
   const fields = { title: 'Locked In', username, email };
   const duplicateMessage = 'Email or username already exists.';
 
-  if (!username || username.length > 100 || email.length > 254 || !emailPattern.test(email) || !validPassword(password)) {
-    return res.status(400).render('signup', {
-      ...fields, error: 'Enter a username (up to 100 characters), a valid email, and a password of at least 8 characters and at most 72 bytes.'
-    });
+  let error = '';
+  if (!username || username.length > 100) {
+    error = 'Enter a username of up to 100 characters.';
+  } else if (email.length > 254 || !emailPattern.test(email)) {
+    error = 'Enter a valid email address.';
+  } else if (!validPassword(password)) {
+    error = 'Use at least 8 characters and at most 72 bytes for your password.';
+  }
+  if (error) {
+    return res.status(400).render('signup', { ...fields, error });
   }
 
   if (await User.exists({ username }) || await findUserByEmail(email)) {
@@ -65,7 +71,7 @@ exports.postSignup = async (req, res, next) => {
     if (error.code !== 11000) throw error;
     if (error.keyPattern?.['local.email'] || error.keyPattern?.userName) {
       return res.status(503).render('signup', {
-        ...fields, error: 'Signup is temporarily unavailable while the account database is updated.'
+        ...fields, error: 'Sign-up is unavailable right now. Try again later.'
       });
     }
     return res.status(409).render('signup', { ...fields, error: duplicateMessage });
@@ -130,8 +136,8 @@ exports.postForgotPassword = async (req, res) => {
   const terminalDelivery = process.env.NODE_ENV !== 'production' &&
     (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM);
   const message = terminalDelivery
-    ? 'If that email belongs to an account, the reset link is in the terminal running the server. No email is sent in this local setup. Open the latest link from that terminal within 30 minutes.'
-    : 'If an account exists for that email, a password reset link has been sent. The link expires in 30 minutes.';
+    ? 'If the account exists, check the server terminal for a reset link. It expires in 30 minutes.'
+    : 'If the account exists, we sent a reset link. It expires in 30 minutes.';
   res.render('forgot-password', { ...fields, message });
 };
 
@@ -173,5 +179,5 @@ exports.postResetPassword = async (req, res) => {
     });
   }
 
-  res.render('reset-password', { ...fields, message: 'Password updated. You can now log in with your new password.' });
+  res.render('reset-password', { ...fields, message: 'Password updated. You can log in now.' });
 };

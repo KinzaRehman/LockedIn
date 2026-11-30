@@ -5,12 +5,12 @@
     <h1>Dashboard</h1>
     <h2>Active challenges</h2>
     <% if (challenges.length === 0) { %>
-      <p>You have no active challenges today.</p>
+      <p>No active challenges.</p>
     <% } else { %>
       <ul class="outline-sections challenge-list">
         <% for (const challenge of challenges) { %>
           <li class="outline-region">
-            <h2><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h2>
+            <h3><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h3>
             <a href="/challenges/<%= challenge._id %>/check-in">Today’s check-in</a>
           </li>
         <% } %>

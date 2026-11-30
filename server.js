@@ -33,6 +33,7 @@ async function startServer() {
   app.disable('x-powered-by');
   if (production) app.set('trust proxy', 1);
   app.set('view engine', 'ejs');
+  app.locals.showDemoData = connection.connection.name === 'locked-in-ejs-dev';
   app.set('views', path.join(__dirname, 'views'));
   app.use(express.static(path.join(__dirname, 'public')));
   app.use(express.urlencoded({ extended: false }));
@@ -56,6 +57,8 @@ async function startServer() {
 
   app.use((req, res, next) => {
     res.locals.currentPath = req.path;
+    res.locals.signedIn = req.isAuthenticated();
+    res.locals.showSampleActivity = false;
     res.locals.error = '';
     res.locals.message = '';
     // Account pages can contain personal details or recovery tokens.

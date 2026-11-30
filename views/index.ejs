@@ -1,55 +1,32 @@
 <%- include('partials/header') %>
 
-<main className="landing">
-  <section className="landing-hero" aria-labelledby="landing-title">
+<main class="landing">
+  <section class="landing-hero" aria-labelledby="landing-title">
     <div>
-      <p className="landing-eyebrow">Locked In</p>
       <h1 id="landing-title">Lock in. <span>Show up for yourself.</span></h1>
-      <p className="landing-intro">Pick a challenge, track your progress, and get encouragement from the community to keep you going. Sign up for challenges, commit to your goals, and build habits that help you grow.</p>
-      <div className="landing-actions">
-        <a className="landing-button" href="/signup">Sign up</a>
-        <a className="landing-text-link" href="#how-it-works">How it works</a>
+      <p class="landing-intro">Choose a challenge, check in each day, and see your progress.</p>
+      <div class="landing-actions">
+        <a class="landing-button" href="<%= signedIn ? '/dashboard' : '/signup' %>"><%= signedIn ? 'Dashboard' : 'Sign up' %></a>
+        <a class="landing-text-link" href="#how-it-works">How it works</a>
       </div>
-      <p className="landing-returning">Already have an account? <a href="/login">Log in</a></p>
+      <% if (!signedIn) { %><p class="landing-returning">Already have an account? <a href="/login">Log in</a></p><% } %>
     </div>
-    <aside className="landing-note" aria-labelledby="commitment-title">
-      <img className="landing-focus-mark" src="/imgs/focus-mark.svg" width="192" height="192" alt="A person leaning forward in a blue chair, ready to focus" />
-      <h2 id="commitment-title">What does it mean to lock in?</h2>
-      <p>Choose a challenge, commit to doing the work, and take it one day at a time. Your community is here to encourage you as you work on yourself.</p>
-    </aside>
+    <div class="landing-note">
+      <img class="landing-focus-mark" src="/imgs/focus-mark.svg" width="192" height="192" alt="A person leaning forward in a blue chair, ready to focus" />
+    </div>
   </section>
 
-  <section id="how-it-works" className="landing-section" aria-labelledby="how-title">
+  <section id="how-it-works" class="landing-section" aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
-    <ol className="landing-steps">
-      <% steps.forEach((step, index) => { %>
+    <ol class="landing-steps">
+      <% for (const step of steps) { %>
         <li>
-          <span className="landing-step-number" aria-hidden="true">0<%= index + 1 %></span>
-          <h3><%= step.title %></h3>
-          <p><%= step.description %></p>
+          <h3><%= step %></h3>
         </li>
-      <% }); %>
+      <% } %>
     </ol>
   </section>
 
-  <section className="landing-expectations landing-section" aria-labelledby="expect-title">
-    <div>
-      <p className="landing-eyebrow">Before you join</p>
-      <h2 id="expect-title">Is this for you?</h2>
-      <p>If you like working toward a specific goal and having other people hold you to it, that’s what this app is being built for.</p>
-    </div>
-    <div className="landing-expectation-details">
-      <h3>What we’re building</h3>
-      <p>Challenge selection, progress stats, a community leaderboard, and an inbox for encouragement that helps keep you motivated.</p>
-
-    </div>
-  </section>
-
-  <section className="landing-closing" aria-labelledby="start-title">
-    <h2 id="start-title">Want to join?</h2>
-    <p>Create an account to get started.</p>
-    <a className="landing-button" href="/signup">Sign up</a>
-  </section>
 </main>
 
 <%- include('partials/footer') %>

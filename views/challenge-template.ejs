@@ -22,11 +22,11 @@
     </section>
 
     <section aria-labelledby="start-groups">
-      <h2 id="start-groups">Upcoming start-date groups</h2>
+      <h2 id="start-groups">Upcoming groups</h2>
       <p>Members who choose the same start date share a leaderboard and discussion.</p>
       <%- include('partials/alerts') %>
       <% if (groups.length === 0) { %>
-        <p>No upcoming groups yet. Choose your own start date below.</p>
+        <p>No upcoming groups.</p>
       <% } else { %>
         <ul class="challenge-list outline-sections">
           <% for (const group of groups) { %>
@@ -45,7 +45,7 @@
     </section>
 
     <section aria-labelledby="pick-start-date">
-      <h2 id="pick-start-date">Choose your own start date</h2>
+      <h2 id="pick-start-date">Choose a start date</h2>
       <form class="challenge-form" method="post" action="/challenges/templates/<%= template.key %>/join">
         <%- include('partials/csrf') %>
         <label for="template-start">Start date (New York time)</label>

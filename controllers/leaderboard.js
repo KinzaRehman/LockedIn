@@ -62,6 +62,7 @@ function scoreParticipation(challenge, participation, checkIns, today) {
 // Some older usernames are email addresses. Keep those off the rankings.
 function displayUsername(user) {
   if (!user?.username) return 'Unknown member';
+  if (user.demoSeed) return user.username.replace(/^demo_/, '');
   return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(user.username) ? 'Member' : user.username;
 }
 
@@ -95,7 +96,9 @@ exports.getLeaderboardIndex = async (req, res) => {
     return res.status(400).send('Choose a challenge from the leaderboard filter.');
   }
 
-  const filter = selected ? { templateKey: selected } : {};
+  const filter = {};
+  if (selected) filter.templateKey = selected;
+  if (!req.app.locals.showDemoData) filter.demoSeed = { $exists: false };
   const challenges = await Challenge.find(filter)
     .select('name category templateKey demoSeed startDate endDate daysPerWeek dailyKpis')
     .sort({ createdAt: -1, _id: -1 }).lean();
@@ -117,7 +120,7 @@ exports.getLeaderboardIndex = async (req, res) => {
 
   const members = new Map();
   for (const membership of memberships) {
-    if (!membership.user) continue;
+    if (!membership.user || (membership.user.demoSeed && !req.app.locals.showDemoData)) continue;
     const userId = String(membership.user._id);
     const group = groupsById.get(String(membership.challenge));
     const records = checkInsByMembership.get(String(membership._id)) || [];
@@ -171,6 +174,7 @@ exports.getLeaderboardIndex = async (req, res) => {
   }
   rankRows(rows);
 
+  res.locals.showSampleActivity = challenges.some(challenge => challenge.demoSeed) || rows.some(row => row.isDemo);
   res.render('leaderboard', {
     title: 'Locked In', challenges, templates, selected, rows,
     yourRow: rows.find(row => row.isCurrentUser)
@@ -180,7 +184,9 @@ exports.getLeaderboardIndex = async (req, res) => {
 exports.getChallengeLeaderboard = async (req, res) => {
   const today = appDate();
   const challenge = await Challenge.findById(req.params.id).select('name startDate endDate daysPerWeek dailyKpis demoSeed').lean();
-  if (!challenge) return res.status(404).send('Challenge not found.');
+  if (!challenge || (challenge.demoSeed && !req.app.locals.showDemoData)) {
+    return res.status(404).send('Challenge not found.');
+  }
 
   const participations = await Participation.find({ challenge: challenge._id })
     .select('user joinedAt leftAt').populate('user', 'username demoSeed').lean();
@@ -196,7 +202,8 @@ exports.getChallengeLeaderboard = async (req, res) => {
     checkInsByParticipation.get(id).push(checkIn);
   }
 
-  const rows = participations.map(participation => {
+  const visibleMembers = participations.filter(participation => req.app.locals.showDemoData || !participation.user?.demoSeed);
+  const rows = visibleMembers.map(participation => {
     const records = checkInsByParticipation.get(String(participation._id)) || [];
     const { daysLogged, score } = scoreParticipation(challenge, participation, records, today);
     return {
@@ -212,9 +219,10 @@ exports.getChallengeLeaderboard = async (req, res) => {
 
   rankRows(rows);
 
+  res.locals.showSampleActivity = Boolean(challenge.demoSeed) || rows.some(row => row.isDemo);
   res.render('challenge-leaderboard', {
     title: 'Locked In',
-    challenge: { id: challenge._id, name: challenge.name, isDemo: Boolean(challenge.demoSeed) },
+    challenge: { id: challenge._id, name: challenge.name },
     rows,
     throughDate: today < challenge.endDate ? today : challenge.endDate
   });

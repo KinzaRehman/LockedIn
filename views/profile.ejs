@@ -11,10 +11,11 @@
       <input id="email" type="email" name="email" autocomplete="email" maxlength="254" value="<%= profile.email %>" required>
       <label for="motivation">Motivation</label>
       <textarea id="motivation" name="motivation" rows="4" maxlength="1000"><%= profile.motivation %></textarea>
-      <label for="current-password">Current password (required to change email)</label>
-      <input id="current-password" type="password" name="currentPassword" autocomplete="current-password">
+      <label for="current-password">Current password</label>
+      <small id="current-password-hint">Required to change your email.</small>
+      <input id="current-password" aria-describedby="current-password-hint" type="password" name="currentPassword" autocomplete="current-password">
       <%- include('partials/alerts') %>
-      <button type="submit">Save profile</button>
+      <button type="submit">Save changes</button>
     </form>
   </main>
 </div>

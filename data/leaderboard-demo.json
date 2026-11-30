@@ -3,10 +3,10 @@
   "groups": [
     {"key":"75-hard-demo","template":"75-hard","startOffsetDays":-13},
     {"key":"75-medium-demo","template":"75-medium","startOffsetDays":-14},
-    {"key":"75-soft-demo","template":"75-soft","startOffsetDays":-15},
-    {"key":"10k-steps-demo","template":"10k-steps","startOffsetDays":-13},
+    {"key":"75-soft-demo","template":"75-soft","startOffsetDays":-17},
+    {"key":"10k-steps-demo","template":"10k-steps","startOffsetDays":-16},
     {"key":"read-30-demo","template":"read-30","startOffsetDays":-14},
-    {"key":"digital-detox-demo","template":"digital-detox","startOffsetDays":-15}
+    {"key":"digital-detox-demo","template":"digital-detox","startOffsetDays":-18}
   ],
   "users": [
     {

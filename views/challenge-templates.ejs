@@ -18,17 +18,15 @@
                 <use href="/imgs/challenge-icons.svg#<%= template.icon %>"></use>
               </svg>
               <h3><%= template.name %></h3>
-              <p><%= template.description %></p>
               <p><strong><%= template.duration %> days</strong></p>
               <%- include('partials/daily-kpis', { dailyKpis: template.dailyKpis, formatTargets: true }) %>
-              <a class="landing-button" href="/challenges/templates/<%= template.key %>" aria-label="View Challenge: <%= template.name %>">View Challenge</a>
+              <a class="landing-button" href="/challenges/templates/<%= template.key %>" aria-label="View challenge: <%= template.name %>">View challenge</a>
             </li>
           <% } %>
         </ul>
       </section>
     <% }); %>
     <a class="landing-button" href="/challenges/new">Create my own challenge</a>
-    <a class="outline-next" href="/dashboard">Continue to dashboard</a>
   </main>
 </div>
 <%- include('partials/footer') %>

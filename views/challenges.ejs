@@ -13,9 +13,8 @@
       <a href="/challenges/joined">Joined challenges</a>
       <a href="/challenges/new">Create challenge</a>
     </nav>
-    <% if (mine) { %><h2>Created by me</h2><% } %>
     <% if (challenges.length === 0) { %>
-      <p><%= mine ? 'You haven’t created a challenge yet.' : 'There are no current or upcoming challenges.' %></p>
+      <p><%= mine ? 'No challenges created yet.' : 'No community challenges open right now.' %></p>
     <% } else { %>
       <ul class="outline-sections challenge-list">
         <% for (const challenge of challenges) { %>
@@ -31,9 +30,9 @@
     <% } %>
     <% if (mine) { %>
       <section aria-labelledby="joined-templates">
-        <h2 id="joined-templates">Predefined challenges I joined</h2>
+        <h2 id="joined-templates">Starter challenges I joined</h2>
         <% if (predefined.length === 0) { %>
-          <p>You haven’t joined a predefined challenge yet.</p>
+          <p>No starter challenges joined yet.</p>
         <% } else { %>
           <ul class="outline-sections challenge-list">
             <% for (const challenge of predefined) { %>
@@ -48,7 +47,6 @@
         <% } %>
       </section>
     <% } %>
-    <a class="outline-next" href="/dashboard">Continue to dashboard</a>
   </main>
 </div>
 <%- include('partials/footer') %>

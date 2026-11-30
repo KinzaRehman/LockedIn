@@ -466,21 +466,12 @@ button:disabled {
   line-height: 1.7;
 }
 
-.landing-eyebrow {
-  margin: 0 0 16px;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--link);
-}
-
 .landing-hero {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   align-items: center;
   gap: 64px;
-  padding-bottom: 72px;
+  padding-bottom: 40px;
 }
 
 .landing h1 {
@@ -543,24 +534,13 @@ button:disabled {
   background: var(--surface);
 }
 
-.landing-note h2 {
-  font-size: 32px;
-  line-height: 1.15;
-  letter-spacing: -.025em;
-  margin: 0 0 16px;
-}
-
-.landing-note > p:not(.landing-eyebrow) {
-  color: var(--muted);
-}
-
 .landing-section {
   border-top: 1px solid var(--border);
-  padding: 48px 0;
+  padding: 32px 0;
   scroll-margin-top: 24px;
 }
 
-.landing-section h2, .landing-closing h2 {
+.landing-section h2 {
   font-size: clamp(26px, 3vw, 36px);
   letter-spacing: -.03em;
   margin: 0 0 24px;
@@ -575,57 +555,17 @@ button:disabled {
   margin: 36px 0 0;
 }
 
-.landing-step-number {
-  font-size: 14px;
-  color: var(--link);
-  font-weight: bold;
-}
-
 .landing h3 {
   font-size: 19px;
   margin: 16px 0 8px;
 }
 
-.landing-steps p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.landing-expectations {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-}
-
-.landing-expectations p {
-  color: var(--muted);
-}
-
-.landing-expectation-details h3:first-child {
-  margin-top: 0;
-}
-
-.landing-closing {
-  text-align: center;
-  padding: 48px 24px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.landing-closing h2 {
-  margin-bottom: 12px;
-}
-
-.landing-closing p {
-  color: var(--muted);
-  margin-bottom: 24px;
-}
 @media (max-width: 720px) {
   .landing {
     padding-top: 36px;
   }
 
-  .landing-hero, .landing-expectations {
+  .landing-hero {
     grid-template-columns: 1fr;
     gap: 28px;
   }
@@ -857,70 +797,107 @@ button:disabled {
 }
 
 .leaderboard-your-rank {
-  min-height: 0;
   margin-block: 16px;
 }
 
 .overall-table {
-  min-width: 48rem;
-}
-
-.overall-table th[scope="row"],
-.leaderboard-progress {
-  min-width: 8rem;
+  min-width: 0;
 }
 
 .leaderboard-progress progress {
   display: block;
   width: 100%;
+  min-width: 4rem;
+  height: .5rem;
   accent-color: var(--link);
 }
 
-.leaderboard-progress span {
-  display: block;
-  font-size: .85rem;
+.leaderboard-progress span,
+.sample-activity,
+.leaderboard-stats {
+  font-size: .875rem;
 }
 
-.leaderboard-demo {
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  padding: 1px 4px;
-  font-size: .75rem;
+.leaderboard-stats {
+  margin-top: 4px;
+}
+
+.leaderboard-stats dl {
+  margin: 4px 0 0;
+}
+
+.leaderboard-stats dd {
+  margin: 0 0 4px;
+}
+
+.leaderboard-scoring {
+  margin-top: 12px;
 }
 
 .leaderboard-rank-1 td:first-child {
-  box-shadow: inset 3px 0 #ac832f;
+  border-inline-start: 3px solid #ac832f;
 }
 
 .leaderboard-rank-2 td:first-child {
-  box-shadow: inset 3px 0 #8d949c;
+  border-inline-start: 3px solid #8d949c;
 }
 
 .leaderboard-rank-3 td:first-child {
-  box-shadow: inset 3px 0 #a46544;
+  border-inline-start: 3px solid #a46544;
 }
 
-.leaderboard-scroll-hint {
-  display: none;
+.sample-activity {
+  max-width: 1120px;
+  margin: 12px auto 0;
+  padding-inline: 20px;
+  color: var(--muted);
 }
 
-@media (max-width: 52rem) {
-  .leaderboard-scroll-hint {
-    display: block;
-    font-size: .875rem;
-  }
-
-  .overall-table th,
-  .overall-table td {
-    padding-inline: 8px;
-  }
-}
-
-.overall-table :is(th, td):first-child,
-.overall-table td:nth-child(3) {
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-.overall-table thead th:nth-child(3) {
-  min-width: 5rem;
+@media (max-width: 42rem) {
+  .overall-table th,
+  .overall-table td {
+    padding-inline: 5px;
+  }
+}
+
+@media (max-width: 32rem) {
+  .overall-table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: .875rem;
+  }
+
+  .overall-table th:first-child {
+    width: 11%;
+  }
+
+  .overall-table th:nth-child(2) {
+    width: 23%;
+  }
+
+  .overall-table th:nth-child(3) {
+    width: 20%;
+  }
+
+  .overall-table th:nth-child(4) {
+    width: 23%;
+  }
+
+  .overall-table td:last-child > strong,
+  .leaderboard-stats summary {
+    white-space: nowrap;
+  }
+
+  .leaderboard-progress progress {
+    min-width: 0;
+  }
 }

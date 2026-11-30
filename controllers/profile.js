@@ -6,7 +6,7 @@ exports.getProfile = (req, res) => {
   res.render('profile', {
     title: 'Locked In',
     profile: req.user,
-    message: req.query.saved === '1' ? 'Profile updated.' : ''
+    message: req.query.saved === '1' ? 'Profile saved.' : ''
   });
 };
 
@@ -17,11 +17,16 @@ exports.postProfile = async (req, res) => {
   const fields = { title: 'Locked In', profile: { username, email, motivation } };
   const duplicateMessage = 'Email or username already exists.';
 
-  if (!username || username.length > 100 || email.length > 254 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || motivation.length > 1000) {
-    return res.status(400).render('profile', {
-      ...fields, error: 'Enter a username (up to 100 characters), a valid email, and a motivation of up to 1,000 characters.'
-    });
+  let error = '';
+  if (!username || username.length > 100) {
+    error = 'Enter a username of up to 100 characters.';
+  } else if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    error = 'Enter a valid email address.';
+  } else if (motivation.length > 1000) {
+    error = 'Use up to 1,000 characters for your motivation.';
+  }
+  if (error) {
+    return res.status(400).render('profile', { ...fields, error });
   }
 
   const filter = { _id: req.user.id };

@@ -8,7 +8,7 @@
       <% if (older) { %><a href="<%= threadUrl %>?before=<%= older %>">Older messages</a><% } %>
     </nav>
     <h1><%= heading %></h1>
-    <p><%= isPrivate ? 'Private conversation' : 'Challenge discussion' %>. Times are shown in New York time.</p>
+    <p>Times shown in New York time.</p>
     <% if (notice) { %><p><%= notice %></p><% } %>
     <% if (isPrivate) { %>
       <form class="message-action" method="post" action="<%= threadUrl %>/<%= blockedByMe ? 'unblock' : 'block' %>">
@@ -17,9 +17,9 @@
       </form>
     <% } %>
 
-    <h2 id="message-history">Message history</h2>
+    <h2 class="visually-hidden" id="message-history">Messages</h2>
     <% if (messages.length === 0) { %>
-      <p>There are no messages to display.</p>
+      <p>No messages yet.</p>
     <% } else { %>
       <ol class="outline-sections challenge-list" aria-labelledby="message-history">
         <% for (const message of messages) { %>

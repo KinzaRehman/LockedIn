@@ -15,7 +15,11 @@
       <header class="site-header">
         <div class="site-header-inner">
           <%- include('brand') %>
-          <%- include('navbar') %>
+          <% if (!signedIn) { %>
+            <%- include('navbar') %>
+          <% } else if (['/forgot-password', '/reset-password'].includes(currentPath)) { %>
+            <a href="/dashboard">Dashboard</a>
+          <% } %>
           <div class="site-header-tools">
             <button type="button" class="theme-toggle" role="switch" aria-checked="false">
               <span class="theme-toggle-track" aria-hidden="true">
@@ -27,3 +31,4 @@
         </div>
       </header>
       <div id="main-content" class="site-content" tabindex="-1">
+        <% if (showSampleActivity) { %><p class="sample-activity">This demo contains sample activity.</p><% } %>

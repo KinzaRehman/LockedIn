@@ -3,7 +3,7 @@
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
     <a href="/challenges">Browse challenges</a>
-    <h1><%= challenge.name %><% if (challenge.demoSeed) { %> (Demo)<% } %></h1>
+    <h1><%= challenge.name %></h1>
     <p><%= challenge.category %> · <%= challenge.templateKey ? 'Locked In challenge' : 'Created by ' + (challenge.createdBy?.username || 'Unknown member') %></p>
     <p class="challenge-description"><%= challenge.description %></p>
     <p>
@@ -27,20 +27,18 @@
       </section>
     <% } %>
     <div class="challenge-actions">
-      <a href="/challenges/<%= challenge._id %>/leaderboard">View leaderboard</a>
-      <% if (membership && !membership.leftAt) { %>
-        <a href="/inbox/challenges/<%= challenge._id %>">Open discussion</a>
+      <% if (canCheckIn) { %>
+        <a href="/challenges/<%= challenge._id %>/check-in">Today’s check-in</a>
       <% } %>
       <% if (canJoin) { %>
         <a href="/challenges/<%= challenge._id %>/join">Join challenge</a>
       <% } %>
-      <% if (challenge.templateKey && !membership) { %>
+      <% if (challenge.templateKey && !challenge.demoSeed && !membership) { %>
         <a href="/challenges/templates/<%= challenge.templateKey %>">Choose a start date</a>
       <% } %>
-      <% if (canCheckIn) { %>
-        <a href="/challenges/<%= challenge._id %>/check-in">Today’s check-in</a>
-      <% } %>
+      <a href="/challenges/<%= challenge._id %>/leaderboard">View leaderboard</a>
       <% if (membership && !membership.leftAt) { %>
+        <a href="/inbox/challenges/<%= challenge._id %>">Open discussion</a>
         <details>
           <summary>Leave challenge</summary>
           <p>Your existing check-ins will be kept. You won’t be able to rejoin.</p>

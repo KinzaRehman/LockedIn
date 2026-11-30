@@ -2,7 +2,7 @@
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
-    <h1>Overall Leaderboard</h1>
+    <h1>Overall leaderboard</h1>
     <form class="challenge-form" method="get" action="/leaderboard">
       <label for="leaderboard-challenge">Filter by challenge</label>
       <select id="leaderboard-challenge" name="challenge">
@@ -13,30 +13,27 @@
       </select>
       <button type="submit">Apply filter</button>
     </form>
-    <section class="outline-region leaderboard-your-rank" aria-labelledby="your-rank">
-      <h2 id="your-rank">Your Rank</h2>
+    <section class="leaderboard-your-rank" aria-labelledby="your-rank">
+      <h2 id="your-rank">Your rank</h2>
       <% if (yourRow?.rank) { %>
         <p><strong>#<%= yourRow.rank %></strong> · <%= yourRow.percentage %>% overall · <%= yourRow.challengeNames.join(', ') %></p>
       <% } else { %>
-        <p>Unranked. Complete a check-in in this selection to appear in the rankings.</p>
+        <p>Unranked. Log a check-in to get a rank.</p>
       <% } %>
     </section>
-    <p>The overall score averages your template scores. It may differ from the product of the performance and consistency shown here.</p>
-    <% if (rows.some(row => row.isDemo)) { %>
-      <p>Rows marked <strong>Demo</strong> are fictional accounts with simulated check-ins.</p>
-    <% } %>
     <% if (rows.length === 0) { %>
-      <p>No members have joined these starter challenges yet.</p>
+      <p>No participants yet.</p>
     <% } else { %>
-      <p class="leaderboard-scroll-hint">Scroll the table to see all stats.</p>
       <div class="leaderboard-table-wrap" role="region" aria-label="Overall rankings" tabindex="0">
         <table class="leaderboard-table overall-table">
           <caption>Starter challenge rankings</caption>
           <thead>
             <tr>
-              <th scope="col">Rank</th><th scope="col">Username</th><th scope="col">Overall score</th><th scope="col">Challenge</th>
-              <th scope="col">Completed check-ins</th><th scope="col">Performance</th><th scope="col">Consistency</th>
+              <th scope="col">Rank</th>
+              <th scope="col">Username</th>
+              <th scope="col">Challenge</th>
               <th scope="col">Progress</th>
+              <th scope="col">Overall score</th>
             </tr>
           </thead>
           <tbody>
@@ -44,35 +41,46 @@
               <tr class="<%= row.isCurrentUser ? 'leaderboard-current-user ' : '' %><%= row.rank && row.rank <= 3 ? 'leaderboard-rank-' + row.rank : '' %>">
                 <td><%= row.rank ?? 'Unranked' %></td>
                 <th scope="row">
-                  <%= row.username %><% if (row.isDemo) { %> <span class="leaderboard-demo">Demo</span><% } %><% if (row.isCurrentUser) { %> (You)<% } %>
+                  <%= row.username %><% if (row.isCurrentUser) { %> (You)<% } %>
                 </th>
-                <td><strong><%= row.percentage === null ? '—' : row.percentage + '%' %></strong></td>
                 <td><%= row.challengeNames.join(', ') %></td>
-                <td><%= row.daysLogged %></td>
-                <td><%= row.performance === null ? '—' : row.performance + '%' %></td>
-                <td><%= row.consistency === null ? '—' : row.consistency + '%' %></td>
                 <td class="leaderboard-progress">
                   <progress max="<%= row.duration %>" value="<%= row.daysLogged %>"
                     aria-label="<%= row.username %> completed check-ins out of total challenge days"></progress>
-                  <span><%= row.daysLogged %> / <%= row.duration %> total challenge days</span>
+                  <span><%= row.daysLogged %> / <%= row.duration %> days logged</span>
+                </td>
+                <td>
+                  <strong><%= row.percentage === null ? '—' : row.percentage + '%' %></strong>
+                  <details class="leaderboard-stats">
+                    <summary aria-label="Stats for <%= row.username %>">Stats</summary>
+                    <dl>
+                      <dt>Performance</dt>
+                      <dd><%= row.performance === null ? '—' : row.performance + '%' %></dd>
+                      <dt>Consistency</dt>
+                      <dd><%= row.consistency === null ? '—' : row.consistency + '%' %></dd>
+                    </dl>
+                  </details>
                 </td>
               </tr>
             <% } %>
           </tbody>
         </table>
       </div>
+      <details class="leaderboard-scoring">
+        <summary>How scores are calculated</summary>
+        <p>Overall score is the average of your template scores. It can differ from performance multiplied by consistency.</p>
+      </details>
     <% } %>
 
     <h2>Challenge group leaderboards</h2>
     <% if (challenges.length === 0) { %>
-      <p>There are no challenge group leaderboards yet.</p>
+      <p>No group leaderboards yet.</p>
     <% } else { %>
       <ul class="outline-sections challenge-list">
         <% for (const challenge of challenges) { %>
           <li class="outline-region">
             <h3>
               <a href="/challenges/<%= challenge._id %>/leaderboard"><%= challenge.name %></a>
-              <% if (challenge.demoSeed) { %><span class="leaderboard-demo">Demo</span><% } %>
             </h3>
             <p><time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> start · <%= challenge.category %></p>
           </li>

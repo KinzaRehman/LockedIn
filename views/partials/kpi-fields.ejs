@@ -1,7 +1,7 @@
 <fieldset class="challenge-row">
   <legend>Daily KPI</legend>
   <input type="hidden" name="kpiId" value="<%= kpi._id || '' %>">
-  <label>Label <input name="kpiLabel" value="<%= kpi.label || '' %>" maxlength="80" required></label>
+  <label>KPI name <input name="kpiLabel" value="<%= kpi.label || '' %>" maxlength="80" required></label>
   <label>Unit <input name="kpiUnit" value="<%= kpi.unit || '' %>" maxlength="30" required></label>
   <label>Target <input name="kpiTarget" type="number" step="any" value="<%= kpi.target ?? '' %>" required></label>
   <label>Target type

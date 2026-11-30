@@ -240,7 +240,10 @@ exports.createChallenge = async (req, res) => {
 
 exports.getChallenge = async (req, res) => {
   const challenge = await Challenge.findById(req.params.id).populate('createdBy', 'username').lean();
-  if (!challenge) return res.status(404).send('Challenge not found.');
+  if (!challenge || (challenge.demoSeed && !req.app.locals.showDemoData)) {
+    return res.status(404).send('Challenge not found.');
+  }
+  res.locals.showSampleActivity = Boolean(challenge.demoSeed);
 
   const membership = await Participation.findOne({ user: req.user.id, challenge: challenge._id }).lean();
   const today = appDate();
