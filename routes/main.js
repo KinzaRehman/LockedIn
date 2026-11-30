@@ -8,7 +8,7 @@ const { addToken, checkToken } = require('../middleware/csrf');
 const challengeRoutes = require('./challenges');
 const messageRoutes = require('./messages');
 const questionnaireRoutes = require('./questionnaire');
-const recoveryRateLimit = require('../middleware/recoveryRateLimit');
+const authRateLimit = require('../middleware/authRateLimit');
 
 const router = express.Router();
 
@@ -16,22 +16,22 @@ router.get('/', homeController.getIndex);
 router.get('/api/health', homeController.getHealth);
 
 router.get('/login', ensureGuest, addToken, authController.getLogin);
-router.post('/login', ensureGuest, checkToken, addToken, authController.postLogin);
+router.post('/login', ensureGuest, checkToken, addToken, authRateLimit, authController.postLogin);
 router.get('/signup', ensureGuest, addToken, authController.getSignup);
-router.post('/signup', ensureGuest, checkToken, addToken, authController.postSignup);
+router.post('/signup', ensureGuest, checkToken, addToken, authRateLimit, authController.postSignup);
 router.post('/logout', ensureAuth, checkToken, authController.logout);
 
 // Recovery links also work when the browser already has a session.
 router.get('/reset', (req, res) => res.redirect('/forgot-password'));
 router.get('/forgot-password', addToken, authController.getForgotPassword);
-router.post('/forgot-password', checkToken, addToken, recoveryRateLimit, authController.postForgotPassword);
+router.post('/forgot-password', checkToken, addToken, authRateLimit, authController.postForgotPassword);
 router.get('/reset-password', addToken, authController.getResetPassword);
-router.post('/reset-password', checkToken, addToken, recoveryRateLimit, authController.postResetPassword);
+router.post('/reset-password', checkToken, addToken, authRateLimit, authController.postResetPassword);
 
 router.get('/profile', ensureAuth, addToken, profileController.getProfile);
 router.post('/profile', ensureAuth, checkToken, addToken, profileController.postProfile);
 
-// These pages match the existing member screens while their features are planned.
+// Mount the member routes under their own URL prefixes.
 router.use('/questionnaire', questionnaireRoutes);
 router.get('/dashboard', ensureAuth, addToken, homeController.getDashboard);
 router.use('/challenges', challengeRoutes);

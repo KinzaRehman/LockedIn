@@ -6,7 +6,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "seed:challenges": "node scripts/seedChallenges.js"
+    "seed:challenges": "node scripts/seedChallenges.js",
+    "test": "node --test test/auth.test.js"
   },
   "engines": {
     "node": ">=22.12.0"

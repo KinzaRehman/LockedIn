@@ -70,12 +70,12 @@ async function startServer() {
     res.status(500).send('Something went wrong. Please try again.');
   });
 
-  app.listen(port, error => {
+  const server = app.listen(port, error => {
     if (error) {
       console.error('Server could not listen:', error.code);
       process.exit(1);
     }
-    console.log(`Locked In is running on port ${port}.`);
+    console.log(`Locked In is running on port ${server.address().port}.`);
   });
 }
 

@@ -341,7 +341,7 @@ button:disabled {
   }
 }
 
-/* The theme switch moves its dot when aria-checked changes. */
+/* The theme script sets data-theme before the page paints. */
 .site-header .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -379,7 +379,7 @@ button:disabled {
   transition: transform 0.15s ease;
 }
 
-.theme-toggle[aria-checked='true'] .theme-toggle-thumb {
+:root[data-theme='dark'] .theme-toggle-thumb {
   background: var(--chrome-link);
   transform: translateX(16px);
 }
@@ -404,7 +404,7 @@ button:disabled {
   background: var(--surface);
 }
 
-/* Signed-in pages share this navigation. PageOutline uses the boxes below for its sections. */
+/* Signed-in pages share the member navigation and content width. */
 .member-layout {
   max-width: 1000px;
   margin: 0 auto;
@@ -424,7 +424,7 @@ button:disabled {
   text-underline-offset: 4px;
 }
 
-.member-nav button {
+.member-nav form {
   margin-left: auto;
 }
 
@@ -741,17 +741,6 @@ button:disabled {
   margin: 0 auto 24px;
 }
 
-/* Use the same field colors for the profile's longer answer. */
-.auth textarea {
-  padding: 8px;
-  font: inherit;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--input-border);
-  border-radius: 6px;
-  resize: vertical;
-}
-
 .challenge-list {
   padding: 0;
   list-style: none;
@@ -774,6 +763,7 @@ button:disabled {
   max-width: 40rem;
 }
 
+.auth textarea,
 .challenge-form textarea,
 .challenge-form select {
   padding: 8px;
@@ -782,6 +772,10 @@ button:disabled {
   background: var(--surface);
   border: 1px solid var(--input-border);
   border-radius: 6px;
+}
+
+.auth textarea {
+  resize: vertical;
 }
 
 .challenge-row {
