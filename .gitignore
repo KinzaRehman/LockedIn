@@ -43,3 +43,10 @@ Desktop.ini
 
 # Local project notes
 /systemArchitect/
+
+# Keep documentation local apart from the root README
+*.[mM][dD]
+*.[mM][aA][rR][kK][dD][oO][wW][nN]
+*.[mM][dD][oO][wW][nN]
+*.[mM][kK][dD]
+!/README.md
