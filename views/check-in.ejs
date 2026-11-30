@@ -3,33 +3,12 @@
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
     <h1>Today’s check-in</h1>
-    <h2><%= challenge.name %></h2>
+    <h2 id="check-in-challenge"><%= challenge.name %></h2>
     <p><time datetime="<%= today %>"><%= today %></time> · Save before midnight in New York.</p>
     <% if (percentage !== null) { %>
       <p>Daily completion: <strong><%= percentage %>%</strong></p>
     <% } %>
-    <form method="post" action="/challenges/<%= challenge._id %>/check-in" class="challenge-form">
-      <%- include('partials/csrf') %>
-      <input type="hidden" name="date" value="<%= today %>">
-      <%- include('partials/alerts') %>
-      <% for (const kpi of challenge.dailyKpis) { %>
-        <% if (kpi.personalGoal) { %>
-          <% const result = values[String(kpi._id)]; %>
-          <label for="result-<%= kpi._id %>"><%= kpi.label %></label>
-          <select id="result-<%= kpi._id %>" name="result-<%= kpi._id %>" required>
-            <option value="">Choose an answer</option>
-            <option value="1"<% if (String(result) === '1') { %> selected<% } %>>Met</option>
-            <option value="0"<% if (String(result) === '0') { %> selected<% } %>>Not met</option>
-          </select>
-        <% } else { %>
-          <label for="result-<%= kpi._id %>"><%= kpi.label %>
-            (<%= kpi.unit %>, <%= kpi.targetType === 'minimum' ? 'at least' : 'at most' %> <%= kpi.target %>)
-          </label>
-          <input id="result-<%= kpi._id %>" name="result-<%= kpi._id %>" type="number" step="any"<% if (kpi.targetType === 'minimum') { %> min="0"<% } %> value="<%= values[String(kpi._id)] ?? '' %>" required>
-        <% } %>
-      <% } %>
-      <button type="submit">Save check-in</button>
-    </form>
+    <%- include('partials/check-in-form', { challenge, today, values, error, message, onDashboard: false, headingId: 'check-in-challenge' }) %>
     <a class="outline-next" href="/challenges/<%= challenge._id %>">Back to challenge</a>
   </main>
 </div>

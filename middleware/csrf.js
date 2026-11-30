@@ -1,5 +1,7 @@
+// Protect form submissions by checking a token tied to the user’s session.
 const { randomBytes, timingSafeEqual } = require('node:crypto');
 
+// Make the session token available to the hidden input in an EJS form.
 exports.addToken = (req, res, next) => {
   // Keep a copy in the session so POST requests can prove they came from our form.
   req.session.csrfToken ||= randomBytes(32).toString('hex');
@@ -7,6 +9,7 @@ exports.addToken = (req, res, next) => {
   next();
 };
 
+// Reject a missing or incorrect token before the route changes any data.
 exports.checkToken = (req, res, next) => {
   const submitted = req.body?._csrf;
   const expected = req.session.csrfToken;

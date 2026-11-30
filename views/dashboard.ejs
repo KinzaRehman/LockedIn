@@ -2,21 +2,52 @@
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
-    <h1>Dashboard</h1>
-    <h2>Active challenges</h2>
-    <% if (challenges.length === 0) { %>
+    <h1> My Dashboard</h1>
+    <%- include('partials/alerts') %>
+    <% if (!cards.length) { %>
       <p>No active challenges.</p>
+      <a href="/challenges">All challenges</a>
     <% } else { %>
+      <h2>Active challenges</h2>
+      <p><time datetime="<%= today %>"><%= today %></time> · Save before midnight in New York.</p>
       <ul class="outline-sections challenge-list">
-        <% for (const challenge of challenges) { %>
-          <li class="outline-region">
-            <h3><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h3>
-            <a href="/challenges/<%= challenge._id %>/check-in">Today’s check-in</a>
+        <% for (const card of cards) { %>
+          <% const challenge = card.challenge; %>
+          <% const headingId = 'challenge-name-' + challenge._id; %>
+          <li class="outline-region" id="challenge-<%= challenge._id %>">
+            <h3 id="<%= headingId %>"><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h3>
+            <% if (card.isOwner) { %><p>Created · Joined</p><% } %>
+            <p>Day <%= card.day %> of <%= card.duration %></p>
+            <label for="progress-<%= challenge._id %>">Progress · <%= card.daysLogged %> / <%= card.duration %> <%= card.duration === 1 ? 'day' : 'days' %> logged</label>
+            <progress id="progress-<%= challenge._id %>" max="<%= card.duration %>" value="<%= card.daysLogged %>"></progress>
+            <p>Today’s score: <strong><%= card.percentage === null ? 'No check-in yet' : card.percentage + '%' %></strong></p>
+            <%- include('partials/check-in-form', { challenge, today, values: card.values, error: card.error, message: card.message, onDashboard: true, headingId }) %>
+            <div class="challenge-actions">
+              <%- include('partials/challenge-management', { challenge, membership: card.membership, isOwner: card.isOwner }) %>
+            </div>
           </li>
         <% } %>
       </ul>
     <% } %>
-    <a href="/challenges/joined">Joined challenges</a>
+    <% for (const [index, group] of groups.entries()) { %>
+      <% if (!group.rows.length) continue; %>
+      <section aria-labelledby="dashboard-group-<%= index %>">
+        <h2 id="dashboard-group-<%= index %>"><%= group.name %></h2>
+        <ul class="outline-sections challenge-list">
+          <% for (const { challenge, isOwner, membership, daysLogged } of group.rows) { %>
+            <li class="outline-region" id="challenge-<%= challenge._id %>">
+              <h3><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h3>
+              <p><time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> to
+                <time datetime="<%= challenge.endDate %>"><%= challenge.endDate %></time></p>
+              <p><% if (isOwner) { %>Created<% } %><% if (membership) { %><%= isOwner ? ' · ' : '' %><%= membership.leftAt ? 'Left' : 'Joined' %> · <%= daysLogged %> <%= daysLogged === 1 ? 'check-in' : 'check-ins' %><% } %></p>
+              <div class="challenge-actions">
+                <%- include('partials/challenge-management', { challenge, membership, isOwner }) %>
+              </div>
+            </li>
+          <% } %>
+        </ul>
+      </section>
+    <% } %>
   </main>
 </div>
 <%- include('partials/footer') %>

@@ -1,7 +1,10 @@
+// Starter challenge definitions used by the catalog, join flow, and development seed.
+// Movement and reading use minimum targets. Screen time uses a maximum.
 const movement = minutes => ({ label: 'Intentional movement', unit: 'minutes', target: minutes, targetType: 'minimum' });
 const reading = minutes => ({ label: 'Reading', unit: 'minutes', target: minutes, targetType: 'minimum' });
 const screenTime = minutes => ({ label: 'Recreational screen time', unit: 'minutes', target: minutes, targetType: 'maximum' });
 
+// For a personal goal, a result of 1 means Met and 0 means Not met.
 const hydration = {
   label: 'Personal hydration goal', unit: 'goal', target: 1, targetType: 'minimum', personalGoal: true
 };
@@ -42,4 +45,5 @@ const templates = [
   }
 ];
 
+// Starter groups run every day and have no screening questions.
 module.exports = templates.map(template => ({ ...template, daysPerWeek: 7, screeningQuestions: [] }));

@@ -1,9 +1,12 @@
+// Tell Passport how to verify a login and restore the account on later requests.
 const { Strategy: LocalStrategy } = require('passport-local');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const findUserByEmail = require('../services/findUserByEmail');
 
+// Register the email-and-password strategy and the session callbacks.
 module.exports = function configurePassport(passport) {
+  // The login controller calls this strategy when the sign-in form is submitted.
   passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
     try {
       const user = await findUserByEmail(email, '+password +sessionVersion');
@@ -31,6 +34,7 @@ module.exports = function configurePassport(passport) {
     done(null, { id: user.id, version: user.sessionVersion || 0 });
   });
 
+  // Look up the current account each time Passport restores a signed-in session.
   passport.deserializeUser(async (account, done) => {
     try {
       const user = await User.findById(account.id).select('+sessionVersion');

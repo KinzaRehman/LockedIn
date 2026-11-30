@@ -1,3 +1,4 @@
+// Calculate the overall and group rankings from saved check-ins.
 const Challenge = require('../models/Challenge');
 const Participation = require('../models/Participation');
 const CheckIn = require('../models/CheckIn');
@@ -6,6 +7,7 @@ const templates = require('../config/challengeTemplates');
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
+// Score eligible days by week, then weight the weeks by expected check-ins.
 function scoreParticipation(challenge, participation, checkIns, today) {
   const joinedDate = appDate(participation.joinedAt);
   const startDate = joinedDate > challenge.startDate ? joinedDate : challenge.startDate;
@@ -66,6 +68,7 @@ function displayUsername(user) {
   return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(user.username) ? 'Member' : user.username;
 }
 
+// Give users with the same displayed score the same rank.
 function rankRows(rows) {
   rows.sort((first, second) =>
     (Number(second.percentage ?? -1) - Number(first.percentage ?? -1)) ||
@@ -85,10 +88,12 @@ function rankRows(rows) {
   }
 }
 
+// Use zero when there are no scores to average.
 function average(values) {
   return values.length ? values.reduce((total, value) => total + value, 0) / values.length : 0;
 }
 
+// Combine group scores by template so joining more groups does not add extra weight.
 exports.getLeaderboardIndex = async (req, res) => {
   const today = appDate();
   const selected = req.query.challenge === undefined ? '' : req.query.challenge;
@@ -181,6 +186,7 @@ exports.getLeaderboardIndex = async (req, res) => {
   });
 };
 
+// Rank the members of one start-date group or custom challenge.
 exports.getChallengeLeaderboard = async (req, res) => {
   const today = appDate();
   const challenge = await Challenge.findById(req.params.id).select('name startDate endDate daysPerWeek dailyKpis demoSeed').lean();

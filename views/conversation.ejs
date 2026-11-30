@@ -27,29 +27,25 @@
             <p><strong><%= message.sender %></strong><% if (message.isSender) { %> (You)<% } %>
               · <time datetime="<%= message.timestamp %>"><%= message.displayTime %></time>
             </p>
-            <% if (message.deleted) { %>
-              <p>Message deleted.</p>
-            <% } else { %>
-              <p class="challenge-description"><%= message.body %></p>
-              <% if (message.isSender && (isPrivate || canSend)) { %>
-                <details>
-                  <summary>Delete message</summary>
-                  <form class="message-action" method="post" action="/inbox/messages/<%= message.id %>/delete">
-                    <%- include('partials/csrf') %>
-                    <button type="submit">Confirm deletion</button>
-                  </form>
-                </details>
-              <% } else if (!message.isSender) { %>
-                <details>
-                  <summary>Report message</summary>
-                  <form class="challenge-form" method="post" action="/inbox/messages/<%= message.id %>/report">
-                    <%- include('partials/csrf') %>
-                    <label for="report-<%= message.id %>">Reason for reporting</label>
-                    <textarea id="report-<%= message.id %>" name="reason" maxlength="500" rows="2" required></textarea>
-                    <button type="submit">Submit report</button>
-                  </form>
-                </details>
-              <% } %>
+            <p class="challenge-description"><%= message.body %></p>
+            <% if (message.isSender && (isPrivate || canSend)) { %>
+              <details>
+                <summary>Delete message</summary>
+                <form class="message-action" method="post" action="/inbox/messages/<%= message.id %>/delete">
+                  <%- include('partials/csrf') %>
+                  <button type="submit">Confirm deletion</button>
+                </form>
+              </details>
+            <% } else if (!message.isSender) { %>
+              <details>
+                <summary>Report message</summary>
+                <form class="challenge-form" method="post" action="/inbox/messages/<%= message.id %>/report">
+                  <%- include('partials/csrf') %>
+                  <label for="report-<%= message.id %>">Reason for reporting</label>
+                  <textarea id="report-<%= message.id %>" name="reason" maxlength="500" rows="2" required></textarea>
+                  <button type="submit">Submit report</button>
+                </form>
+              </details>
             <% } %>
           </li>
         <% } %>

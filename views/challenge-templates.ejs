@@ -2,12 +2,7 @@
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
-    <h1>Challenges</h1>
-    <nav class="challenge-actions" aria-label="Challenge navigation">
-      <a href="/challenges/mine">My challenges</a>
-      <a href="/challenges/joined">Joined challenges</a>
-      <a href="/challenges/community">Browse community challenges</a>
-    </nav>
+    <h1>All challenges</h1>
     <% sections.forEach((section, index) => { %>
       <section aria-labelledby="template-section-<%= index %>">
         <h2 id="template-section-<%= index %>"><%= section.name %></h2>
@@ -26,6 +21,23 @@
         </ul>
       </section>
     <% }); %>
+    <section aria-labelledby="community-challenges">
+      <h2 id="community-challenges">Community challenges</h2>
+      <% if (!community.length) { %>
+        <p>No community challenges open right now.</p>
+      <% } else { %>
+        <ul class="challenge-list challenge-template-list">
+          <% for (const challenge of community) { %>
+            <li class="outline-region">
+              <h3><%= challenge.name %></h3>
+              <p><%= challenge.category %> · <time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> to
+                <time datetime="<%= challenge.endDate %>"><%= challenge.endDate %></time></p>
+              <a class="landing-button" href="/challenges/<%= challenge._id %>" aria-label="View challenge: <%= challenge.name %>">View challenge</a>
+            </li>
+          <% } %>
+        </ul>
+      <% } %>
+    </section>
     <a class="landing-button" href="/challenges/new">Create my own challenge</a>
   </main>
 </div>

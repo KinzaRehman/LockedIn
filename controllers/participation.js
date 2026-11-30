@@ -1,9 +1,10 @@
+// Handle joining a custom challenge and leaving a joined challenge.
 const mongoose = require('mongoose');
 const Challenge = require('../models/Challenge');
 const Participation = require('../models/Participation');
-const CheckIn = require('../models/CheckIn');
 const appDate = require('../utils/appDate');
 
+// Explain why a member cannot join, including past membership or a challenge that has ended.
 function joinError(challenge, membership) {
   if (membership) return membership.leftAt ? 'You already left this challenge.' : 'You already joined this challenge.';
   if (challenge.endDate < appDate()) return 'This challenge has ended.';
@@ -13,26 +14,7 @@ function joinError(challenge, membership) {
   return '';
 }
 
-exports.getJoinedChallenges = async (req, res) => {
-  const memberships = await Participation.find({ user: req.user.id })
-    .sort({ joinedAt: -1 }).populate('challenge', 'name category startDate endDate').lean();
-  const today = appDate();
-  const records = await CheckIn.find({ participation: { $in: memberships.map(row => row._id) } })
-    .select('participation -_id').lean();
-  const daysByMembership = new Map();
-  for (const record of records) {
-    const id = String(record.participation);
-    daysByMembership.set(id, (daysByMembership.get(id) || 0) + 1);
-  }
-  const joined = memberships.filter(row => row.challenge).map(row => ({
-    ...row,
-    daysLogged: daysByMembership.get(String(row._id)) || 0,
-    status: row.leftAt ? 'Left' : row.challenge.endDate < today ? 'Ended'
-      : row.challenge.startDate > today ? 'Upcoming' : 'Active'
-  }));
-  res.render('joined-challenges', { title: 'Locked In', joined });
-};
-
+// Open the custom screening form or send starter groups to their date picker.
 exports.getJoin = async (req, res) => {
   const challenge = await Challenge.findById(req.params.id).lean();
   if (!challenge) return res.status(404).send('Challenge not found.');
@@ -44,6 +26,7 @@ exports.getJoin = async (req, res) => {
   res.render('join-challenge', { title: 'Locked In', challenge, answers: {} });
 };
 
+// Check the screening answers and save the membership before returning to the dashboard.
 exports.join = async (req, res) => {
   const body = req.body || {};
   const result = await mongoose.connection.transaction(async session => {
@@ -87,13 +70,14 @@ exports.join = async (req, res) => {
 
   if (result.status === 400) return res.status(400).render('join-challenge', { title: 'Locked In', ...result });
   if (result.status !== 303) return res.status(result.status).send(result.error);
-  res.redirect(303, '/challenges/' + req.params.id);
+  res.redirect(303, '/dashboard#challenge-' + req.params.id.toLowerCase());
 };
 
+// Record the leave date so previous check-ins remain in the user’s history.
 exports.leave = async (req, res) => {
   const updated = await Participation.updateOne({
     user: req.user.id, challenge: req.params.id, leftAt: null
   }, { $set: { leftAt: new Date() } });
   if (!updated.matchedCount) return res.status(404).send('Active participation not found.');
-  res.redirect(303, '/challenges/joined');
+  res.redirect(303, '/dashboard');
 };

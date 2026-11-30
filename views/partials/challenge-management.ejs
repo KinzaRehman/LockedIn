@@ -1,0 +1,23 @@
+<% if (membership && !membership.leftAt) { %>
+  <details>
+    <summary>Leave challenge</summary>
+    <p>Your existing check-ins will be kept. You won’t be able to rejoin.</p>
+    <form method="post" action="/challenges/<%= challenge._id %>/leave">
+      <%- include('csrf') %>
+      <button type="submit">Confirm leaving</button>
+    </form>
+  </details>
+<% } %>
+<% if (isOwner) { %>
+  <a href="/challenges/<%= challenge._id %>/edit">Edit challenge</a>
+  <% if (!challenge.firstJoinedAt) { %>
+    <details>
+      <summary>Delete challenge</summary>
+      <p>Permanently delete this challenge?</p>
+      <form method="post" action="/challenges/<%= challenge._id %>/delete">
+        <%- include('csrf') %>
+        <button type="submit">Confirm deletion</button>
+      </form>
+    </details>
+  <% } %>
+<% } %>

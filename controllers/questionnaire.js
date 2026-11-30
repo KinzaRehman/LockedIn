@@ -1,13 +1,16 @@
+// Load and save the signed-in user’s private questionnaire answers.
 const QuestionnaireResponse = require('../models/QuestionnaireResponse');
 
 const categories = QuestionnaireResponse.categories;
 const textFields = ['motivation', 'action', 'obstacle', 'accountability'];
 
+// Prefill the form with this user’s saved answers when they exist.
 exports.getQuestionnaire = async (req, res) => {
   const answers = await QuestionnaireResponse.findOne({ user: req.user.id }).lean();
   res.render('questionnaire', { title: 'Locked In', answers: answers || {}, categories });
 };
 
+// Validate the submitted answers before saving, and return the draft when something needs fixing.
 exports.saveQuestionnaire = async (req, res) => {
   const body = req.body || {};
   const answers = {};

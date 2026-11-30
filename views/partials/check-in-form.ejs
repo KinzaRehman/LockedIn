@@ -1,0 +1,28 @@
+<form method="post" action="/challenges/<%= challenge._id %>/check-in<% if (onDashboard) { %>#challenge-<%= challenge._id %><% } %>" class="challenge-form" aria-labelledby="<%= headingId %>">
+  <%- include('csrf') %>
+  <input type="hidden" name="date" value="<%= today %>">
+  <% if (onDashboard) { %><input type="hidden" name="from" value="dashboard"><% } %>
+  <%- include('alerts', { error, message }) %>
+  <% for (const kpi of challenge.dailyKpis) { %>
+    <% const field = 'result-' + kpi._id; %>
+    <% const fieldId = challenge._id + '-' + field; %>
+    <% const value = values[String(kpi._id)] ?? ''; %>
+    <% if (kpi.personalGoal) { %>
+      <label for="<%= fieldId %>"><%= kpi.label %> (meet your goal)</label>
+      <select id="<%= fieldId %>" name="<%= field %>" required>
+        <option value="">Choose an answer</option>
+        <option value="1"<% if (String(value) === '1') { %> selected<% } %>>Met</option>
+        <option value="0"<% if (String(value) === '0') { %> selected<% } %>>Not met</option>
+      </select>
+    <% } else { %>
+      <label for="<%= fieldId %>"><%= kpi.label %> (<%= kpi.targetType === 'minimum' ? 'at least' : 'at most' %> <%= kpi.target %> <%= kpi.unit %>)</label>
+      <%# A number input would hide an invalid submitted value. Keep it visible so the user can fix it. %>
+      <% if (error && value !== '' && (!Number.isFinite(Number(value)) || !/^-?(?:\d+|\d*\.\d+)(?:e[+-]?\d+)?$/i.test(String(value)))) { %>
+        <input id="<%= fieldId %>" name="<%= field %>" type="text" inputmode="decimal" value="<%= value %>" required>
+      <% } else { %>
+        <input id="<%= fieldId %>" name="<%= field %>" type="number" step="any"<% if (kpi.targetType === 'minimum') { %> min="0"<% } %> value="<%= value %>" required>
+      <% } %>
+    <% } %>
+  <% } %>
+  <button type="submit"><%= onDashboard ? 'Save progress' : 'Save check-in' %></button>
+</form>

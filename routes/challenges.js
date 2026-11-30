@@ -10,18 +10,16 @@ const { addToken, checkToken } = require('../middleware/csrf');
 const router = express.Router();
 router.use(ensureAuth);
 router.param('id', (req, res, next, id) => {
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    return res.status(404).send('Challenge not found.');
-  }
+  if (!mongoose.isObjectIdOrHexString(id)) return res.status(404).send('Challenge not found.');
   next();
 });
 
 router.get('/', addToken, challenges.getChallenges);
-router.get('/community', addToken, challenges.getCommunityChallenges);
+router.get('/mine', (req, res) => res.redirect('/dashboard'));
+router.get('/community', (req, res) => res.redirect('/challenges'));
+router.get('/joined', (req, res) => res.redirect('/dashboard'));
 router.get('/templates/:key', addToken, challenges.getTemplate);
 router.post('/templates/:key/join', checkToken, addToken, challenges.joinTemplate);
-router.get('/mine', addToken, challenges.getMyChallenges);
-router.get('/joined', addToken, participation.getJoinedChallenges);
 router.get('/new', addToken, challenges.getNewChallenge);
 router.post('/', checkToken, addToken, challenges.createChallenge);
 router.get('/:id', addToken, challenges.getChallenge);

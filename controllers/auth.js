@@ -1,3 +1,4 @@
+// Sign-in, account creation, and password recovery for the forms in routes/main.js.
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const { randomBytes, createHash } = require('node:crypto');
@@ -8,14 +9,17 @@ const { sendPasswordReset } = require('../services/passwordResetEmail');
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const tokenPattern = /^[a-f0-9]{64}$/;
 
+// Check the minimum length and bcrypt’s 72-byte limit before hashing.
 function validPassword(password) {
   return typeof password === 'string' && password.length >= 8 && Buffer.byteLength(password) <= 72;
 }
 
+// Open the login form for a guest.
 exports.getLogin = (req, res) => {
   res.render('login', { title: 'Locked In', email: '' });
 };
 
+// Ask Passport to check the credentials, then start the user’s session.
 exports.postLogin = (req, res, next) => {
   const { email, password } = req.body || {};
   if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
@@ -36,10 +40,12 @@ exports.postLogin = (req, res, next) => {
   })(req, res, next);
 };
 
+// Open the sign-up form with empty fields.
 exports.getSignup = (req, res) => {
   res.render('signup', { title: 'Locked In', username: '', email: '' });
 };
 
+// Validate the new account, hash the password, and sign the user in.
 exports.postSignup = async (req, res, next) => {
   const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -83,6 +89,7 @@ exports.postSignup = async (req, res, next) => {
   });
 };
 
+// End the server session and clear the browser’s session cookie.
 exports.logout = (req, res, next) => {
   // Remove the server session before clearing its cookie.
   req.session.destroy(error => {
@@ -94,10 +101,12 @@ exports.logout = (req, res, next) => {
   });
 };
 
+// Ask for the email address that should receive the reset link.
 exports.getForgotPassword = (req, res) => {
   res.render('forgot-password', { title: 'Locked In', email: '' });
 };
 
+// Issue a short-lived reset link and show the same response for any account email.
 exports.postForgotPassword = async (req, res) => {
   const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
   const fields = { title: 'Locked In', email };
@@ -141,11 +150,13 @@ exports.postForgotPassword = async (req, res) => {
   res.render('forgot-password', { ...fields, message });
 };
 
+// Open the reset form with the token from the link.
 exports.getResetPassword = (req, res) => {
   const token = typeof req.query.token === 'string' ? req.query.token : '';
   res.render('reset-password', { title: 'Locked In', token: tokenPattern.test(token) ? token : '' });
 };
 
+// Replace the password only if the reset token is still valid.
 exports.postResetPassword = async (req, res) => {
   const { token, password, confirmation } = req.body || {};
   const fields = { title: 'Locked In', token: '' };

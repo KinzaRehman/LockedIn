@@ -1,7 +1,9 @@
+// Show and update the signed-in user’s profile.
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const findUserByEmail = require('../services/findUserByEmail');
 
+// Fill the profile form with the account Passport loaded for this request.
 exports.getProfile = (req, res) => {
   res.render('profile', {
     title: 'Locked In',
@@ -10,6 +12,7 @@ exports.getProfile = (req, res) => {
   });
 };
 
+// Update this account and require its current password before changing the email.
 exports.postProfile = async (req, res) => {
   const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
