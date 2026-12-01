@@ -3,7 +3,7 @@
 <main class="landing">
   <section class="landing-hero" aria-labelledby="landing-title">
     <div>
-      <h1 id="landing-title">Lock in. <span>Show up for yourself.</span></h1>
+      <h1 id="landing-title">Lock in! <span>Show up for yourself</span></h1>
       <p class="landing-intro">Choose a challenge, check in each day, and see your progress.</p>
       <div class="landing-actions">
         <a class="landing-button" href="<%= signedIn ? '/dashboard' : '/signup' %>"><%= signedIn ? 'Dashboard' : 'Sign up' %></a>
@@ -19,14 +19,23 @@
   <section id="how-it-works" class="landing-section" aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
     <ol class="landing-steps">
-      <% for (const step of steps) { %>
-        <li>
-          <h3><%= step %></h3>
-        </li>
-      <% } %>
+      <li>
+        <h3>Choose a challenge</h3>
+        <p>Pick a challenge that fits a goal you want to work towards, it can be anything! Health, Fitness, Learning        </p>
+      </li>
+      <li>
+        <h3>Log your daily check-ins</h3>
+        <p>Record what you completed each day to track your consistency.</p>
+      </li>
+      <li>
+        <h3>Compare your progress</h3>
+        <p>See how you and your group are doing on the challenge leaderboard!</p>
+      </li>
     </ol>
   </section>
 
+
+  
 </main>
 
 <%- include('partials/footer') %>
