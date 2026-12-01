@@ -9,6 +9,7 @@ const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
 // score eligible days by week, then weight the weeks by expected check-ins
 function scoreParticipation(challenge, participation, checkIns, today) {
+  // Count only dates within both the challenge and the member's participation, through today.
   const joinedDate = appDate(participation.joinedAt);
   const startDate = joinedDate > challenge.startDate ? joinedDate : challenge.startDate;
   const endDates = [challenge.endDate, today];
@@ -20,6 +21,8 @@ function scoreParticipation(challenge, participation, checkIns, today) {
     return date >= startDate && date <= endDate;
   });
 
+  // Each daily score averages the KPI percentages, Minimum targets earn proportional
+  // credit up to 100%, and maximum targets earn 100% at or below the limit and 0% above it
   const dailyScores = new Map(eligibleCheckIns.map(checkIn => [
     checkIn.date, CheckIn.calculateDailyPercentage(challenge.dailyKpis, checkIn.results)
   ]));
@@ -33,6 +36,7 @@ function scoreParticipation(challenge, participation, checkIns, today) {
   while (day <= lastDay) {
     const mondayOffset = (new Date(day).getUTCDay() + 6) % 7;
     const eligibleDays = Math.min(7 - mondayOffset, (lastDay - day) / millisecondsPerDay + 1);
+    // Weeks run Monday through Sunday. Prorate the check-in goal for partial weeks.
     const expectedDays = challenge.daysPerWeek * eligibleDays / 7;
     let daysLogged = 0;
     let totalDailyScore = 0;
@@ -45,9 +49,12 @@ function scoreParticipation(challenge, participation, checkIns, today) {
       }
     }
 
+    // Multiply the average logged score by the share of expected check-ins completed.
+    // For example, three check-ins averaging 80% with a goal of five earn 48%.
     const performance = daysLogged ? totalDailyScore / daysLogged : 0;
     const consistency = Math.min(daysLogged / expectedDays, 1);
     const weeklyScore = performance * consistency;
+    // Weight each week by its expected check-ins so partial weeks count proportionally.
     weightedScore += weeklyScore * expectedDays;
     creditedDays += Math.min(daysLogged, expectedDays);
     totalExpectedDays += expectedDays;
@@ -55,6 +62,7 @@ function scoreParticipation(challenge, participation, checkIns, today) {
   }
 
   const daysLogged = eligibleCheckIns.length;
+  // Members with no eligible check-ins have no challenge score and remain unranked.
   const score = daysLogged && totalExpectedDays ? weightedScore / totalExpectedDays : null;
   const performance = creditedDays ? weightedScore / creditedDays : 0;
   const consistency = totalExpectedDays ? creditedDays / totalExpectedDays * 100 : 0;
@@ -68,7 +76,8 @@ function displayUsername(user) {
   return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(user.username) ? 'Member' : user.username;
 }
 
-// give users with the same displayed score the same rank
+// Rank by the displayed one-decimal score. Ties share a rank and skip the next
+// position (for example, 1, 1, 3). Sort tied names alphabetically.
 function rankRows(rows) {
   rows.sort((first, second) =>
     (Number(second.percentage ?? -1) - Number(first.percentage ?? -1)) ||
@@ -161,6 +170,7 @@ exports.getLeaderboardIndex = async (req, res) => {
     const consistencyValues = [];
     for (const { summaries } of joinedTemplates) {
       if (!summaries.length) continue;
+      // An eligible group with no check-ins contributes zero to its template average.
       templateScores.push(average(summaries.map(group => group.score ?? 0)));
       performanceValues.push(average(summaries.map(group => group.performance)));
       consistencyValues.push(average(summaries.map(group => group.consistency)));
@@ -172,6 +182,7 @@ exports.getLeaderboardIndex = async (req, res) => {
       challengeNames: joinedTemplates.map(template => template.name).sort(),
       daysLogged: member.daysLogged,
       duration: member.duration,
+      // Give each eligible template equal weight in the overall score.
       percentage: member.daysLogged ? average(templateScores).toFixed(1) : null,
       performance: member.daysLogged ? average(performanceValues).toFixed(1) : null,
       consistency: consistencyValues.length ? average(consistencyValues).toFixed(1) : null
