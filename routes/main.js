@@ -7,7 +7,6 @@ const leaderboardController = require('../controllers/leaderboard');
 const { ensureAuth, ensureGuest } = require('../middleware/auth');
 const { addToken, checkToken } = require('../middleware/csrf');
 const challengeRoutes = require('./challenges');
-const messageRoutes = require('./messages');
 const questionnaireRoutes = require('./questionnaire');
 const authRateLimit = require('../middleware/authRateLimit');
 
@@ -37,6 +36,6 @@ router.use('/questionnaire', questionnaireRoutes);
 router.get('/dashboard', ensureAuth, addToken, checkIns.getDashboard);
 router.use('/challenges', challengeRoutes);
 router.get('/leaderboard', ensureAuth, addToken, leaderboardController.getLeaderboardIndex);
-router.use('/inbox', messageRoutes);
+router.get('/inbox', ensureAuth, addToken, homeController.getInbox);
 
 module.exports = router;

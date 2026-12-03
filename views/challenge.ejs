@@ -37,12 +37,10 @@
         <a href="/challenges/templates/<%= challenge.templateKey %>">Choose a start date</a>
       <% } %>
       <a href="/challenges/<%= challenge._id %>/leaderboard">View leaderboard</a>
-      <% if (membership && !membership.leftAt) { %>
-        <a href="/inbox/challenges/<%= challenge._id %>">Open discussion</a>
-      <% } else if (membership?.leftAt) { %>
+      <% if (membership?.leftAt) { %>
         <p>You left this challenge.</p>
       <% } %>
-      <%- include('partials/challenge-management', { challenge, membership, isOwner }) %>
+      <%- include('partials/challenge-management', { challenge, membership }) %>
     </div>
   </main>
 </div>

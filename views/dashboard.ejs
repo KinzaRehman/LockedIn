@@ -23,7 +23,7 @@
             <p>Today’s score: <strong><%= card.percentage === null ? 'No check-in yet' : card.percentage + '%' %></strong></p>
             <%- include('partials/check-in-form', { challenge, today, values: card.values, error: card.error, message: card.message, onDashboard: true, headingId }) %>
             <div class="challenge-actions">
-              <%- include('partials/challenge-management', { challenge, membership: card.membership, isOwner: card.isOwner }) %>
+              <%- include('partials/challenge-management', { challenge, membership: card.membership }) %>
             </div>
           </li>
         <% } %>
@@ -41,7 +41,7 @@
                 <time datetime="<%= challenge.endDate %>"><%= challenge.endDate %></time></p>
               <p><% if (isOwner) { %>Created<% } %><% if (membership) { %><%= isOwner ? ' · ' : '' %><%= membership.leftAt ? 'Left' : 'Joined' %> · <%= daysLogged %> <%= daysLogged === 1 ? 'check-in' : 'check-ins' %><% } %></p>
               <div class="challenge-actions">
-                <%- include('partials/challenge-management', { challenge, membership, isOwner }) %>
+                <%- include('partials/challenge-management', { challenge, membership }) %>
               </div>
             </li>
           <% } %>

@@ -2,55 +2,8 @@
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
-    <h1><%= editing ? 'Edit challenge' : 'Create challenge' %></h1>
-    <form class="challenge-form" method="post" action="<%= editing ? '/challenges/' + challenge.id + '/edit' : '/challenges' %>">
-      <%- include('partials/csrf') %>
-      <% if (editing) { %>
-        <input type="hidden" name="version" value="<%= challenge.__v %>">
-      <% } %>
-      <%- include('partials/alerts') %>
-      <label for="challenge-name">Name</label>
-      <input id="challenge-name" name="name" value="<%= challenge.name || '' %>" maxlength="100" required>
-      <label for="challenge-category">Category</label>
-      <input id="challenge-category" name="category" value="<%= challenge.category || '' %>" maxlength="60" required>
-      <label for="challenge-description">Description</label>
-      <textarea id="challenge-description" name="description" rows="5" maxlength="2000" required><%= challenge.description || '' %></textarea>
-      <% if (challenge.firstJoinedAt) { %>
-        <p>Dates, weekly commitment, KPIs, and screening questions are locked because someone joined.</p>
-      <% } else { %>
-        <label for="challenge-start">Start date</label>
-        <input id="challenge-start" name="startDate" type="date" value="<%= challenge.startDate || '' %>" required>
-        <label for="challenge-end">End date</label>
-        <input id="challenge-end" name="endDate" type="date" value="<%= challenge.endDate || '' %>" required>
-        <label for="weekly-commitment">Days per week</label>
-        <input id="weekly-commitment" name="daysPerWeek" type="number" min="1" max="7" value="<%= challenge.daysPerWeek || '' %>" required>
-
-        <section aria-labelledby="daily-kpis-heading" data-challenge-rows data-min-rows="1">
-          <h2 id="daily-kpis-heading">Daily KPIs</h2>
-          <div data-rows>
-            <% for (const kpi of challenge.dailyKpis.length ? challenge.dailyKpis : [{}]) { %>
-              <%- include('partials/kpi-fields', { kpi }) %>
-            <% } %>
-          </div>
-          <template><%- include('partials/kpi-fields', { kpi: {} }) %></template>
-          <button type="button" data-add-row hidden>Add KPI</button>
-        </section>
-
-        <section aria-labelledby="screening-questions-heading" data-challenge-rows data-min-rows="0">
-          <h2 id="screening-questions-heading">Screening questions (optional)</h2>
-          <div data-rows>
-            <% for (const question of challenge.screeningQuestions) { %>
-              <%- include('partials/screening-fields', { question }) %>
-            <% } %>
-          </div>
-          <template><%- include('partials/screening-fields', { question: {} }) %></template>
-          <button type="button" data-add-row hidden>Add question</button>
-        </section>
-      <% } %>
-      <button type="submit"><%= editing ? 'Save changes' : 'Create challenge' %></button>
-    </form>
-    <a class="outline-next" href="<%= editing ? '/challenges/' + challenge.id : '/challenges' %>">Cancel</a>
+    <h1>Create Challenge</h1>
+    <p>Custom challenges are coming soon.</p>
   </main>
 </div>
-<script src="/js/challenge-form.js" defer></script>
 <%- include('partials/footer') %>

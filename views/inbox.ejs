@@ -2,48 +2,8 @@
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
-    <h1>Inbox</h1>
-    <form class="challenge-form" method="post" action="/inbox/start">
-      <%- include('partials/csrf') %>
-      <label for="message-username">Username</label>
-      <small id="username-hint">Enter the exact username to find a friend</small>
-      <input id="message-username" aria-describedby="username-hint" name="username" maxlength="100" required>
-      <button type="submit">search</button>
-    </form>
-
-    <div class="outline-sections">
-       <section class="outline-region" aria-labelledby="challenge-discussions">
-        <h2 id="challenge-discussions">Challenge discussions</h2>
-        <% if (discussions.length === 0) { %>
-          <p>Join a challenge to access its discussion.</p>
-        <% } else { %>
-          <ul>
-            <% for (const discussion of discussions) { %>
-              <li>
-                <a href="/inbox/challenges/<%= discussion.id %>"><%= discussion.name %></a>
-                <% if (discussion.readOnly) { %> · Read-only<% } %>
-              </li>
-            <% } %>
-          </ul>
-        <% } %>
-      </section>
-      <section class="outline-region" aria-labelledby="private-conversations">
-        <h2 id="private-conversations">Private conversations</h2>
-        <% if (privateConversations.length === 0) { %>
-          <p>No private conversations yet.</p>
-        <% } else { %>
-          <ul>
-            <% for (const conversation of privateConversations) { %>
-              <li>
-                <a href="/inbox/private/<%= conversation.user._id %>"><%= conversation.user.username %></a>
-                · <time datetime="<%= conversation.timestamp %>"><%= conversation.displayTime %></time>
-              </li>
-            <% } %>
-          </ul>
-        <% } %>
-      </section>
-     
-    </div>
+    <h1>Community &amp; Messaging</h1>
+    <p>I'm currently working on this feature. Soon, you'll be able to connect with others and hold each other accountable.</p>
   </main>
 </div>
 <%- include('partials/footer') %>

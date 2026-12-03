@@ -1,16 +1,21 @@
 # Locked In
 
-Locked In is a community challenge tracker. Choose a starter challenge or create your own, log daily check-ins, and compare progress with your group.
+Locked In is a community challenge tracker. Choose a starter challenge, log daily check-ins, and compare progress with your group.
 
 [Visit Locked In](https://agrainofsalt.onrender.com)
 
-## Features
+## Completed MVP features
 
-- Discover six starter challenges and community challenges, or create your own.
-- Use the dashboard to log or update today's KPIs, see your score and progress, and manage upcoming, active, and past challenges.
+- Public landing page, registration, login, logout, and account recovery.
+- Member profile and private onboarding questionnaire.
+- Browse six predefined challenges and choose a start date to join a group.
+- Log or update daily KPIs and track progress on the dashboard.
 - Compare scores on the overall and challenge leaderboards.
-- Save a private questionnaire and update your profile.
-- Send private messages and join challenge discussions. Deleted messages disappear from the conversation.
+
+## Planned features
+
+- Custom challenge creation. The Create Challenge page shows a coming-soon message.
+- Community and messaging. The Messages page shows a coming-soon message.
 
 ## Tech stack
 

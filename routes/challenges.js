@@ -21,12 +21,8 @@ router.get('/joined', (req, res) => res.redirect('/dashboard'));
 router.get('/templates/:key', addToken, challenges.getTemplate);
 router.post('/templates/:key/join', checkToken, addToken, challenges.joinTemplate);
 router.get('/new', addToken, challenges.getNewChallenge);
-router.post('/', checkToken, addToken, challenges.createChallenge);
 router.get('/:id', addToken, challenges.getChallenge);
 router.get('/:id/leaderboard', addToken, leaderboard.getChallengeLeaderboard);
-router.get('/:id/edit', challenges.ensureOwner, addToken, challenges.getEditChallenge);
-router.post('/:id/edit', checkToken, challenges.ensureOwner, addToken, challenges.updateChallenge);
-router.post('/:id/delete', checkToken, challenges.ensureOwner, challenges.deleteChallenge);
 
 router.get('/:id/join', addToken, participation.getJoin);
 router.post('/:id/join', checkToken, addToken, participation.join);

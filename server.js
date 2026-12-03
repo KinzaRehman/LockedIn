@@ -13,7 +13,6 @@ const Challenge = require('./models/Challenge');
 const QuestionnaireResponse = require('./models/QuestionnaireResponse');
 const Participation = require('./models/Participation');
 const CheckIn = require('./models/CheckIn');
-const Message = require('./models/Message');
 const mainRoutes = require('./routes/main');
 
 async function startServer() {
@@ -26,7 +25,7 @@ async function startServer() {
 
   const connection = await connectDB();
   await Promise.all([
-    User.init(), Challenge.init(), QuestionnaireResponse.init(), Participation.init(), CheckIn.init(), Message.init()
+    User.init(), Challenge.init(), QuestionnaireResponse.init(), Participation.init(), CheckIn.init()
   ]);
 
   const app = express();
