@@ -1,79 +1,55 @@
-
 <%- include('partials/header') %>
 
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
 
   <main class="questionnaire">
-    <h1>9 questions to help you Lock In</h1>
+    <h1>7 questions to help you Lock In</h1>
 
     <form method="post" action="/questionnaire">
       <%- include('partials/csrf') %>
       <%- include('partials/alerts') %>
 
-      <ol class="questionnaire-questions">
-
-<!-- Question 1 -->
-<li class="questionnaire-question">
-  <fieldset>
-    <legend>1. What are you locking in for?</legend>
-
-    <input type="hidden" name="hasCategoryFields" value="yes">
-
-    <% categories.forEach(category => { %>
-      <label class="category-option">
-        <input
-          type="checkbox"
-          name="category"
-          value="<%= category %>"
-          <%= (answers.category || []).includes(category) ? 'checked' : '' %>
-        >
-        <%= category %>
-      </label>
-    <% }); %>
-
-  </fieldset>
-</li>
-
-
-        
-
-           
-
-        <!-- Question 2 -->
-        <!-- <li class="questionnaire-question">
-          <label for="goal">2. What do you want to achieve?</label>
-          <textarea id="goal" name="goal" rows="3" maxlength="2000"><%= answers.goal || '' %></textarea>
-        </li> --> 
- 
-        <!-- Question 3 -->
+      <ol class="questionnaire-questions" role="list">
         <li class="questionnaire-question">
-          <label for="motivation">3. Why does it matter to you?</label>
+          <fieldset>
+            <legend>1. What are you locking in for?</legend>
+            <input type="hidden" name="hasCategoryFields" value="yes">
+
+            <div class="questionnaire-categories">
+              <% categories.forEach(category => { %>
+                <label class="category-option">
+                  <input
+                    type="checkbox"
+                    name="category"
+                    value="<%= category %>"
+                    <%= (answers.category || []).includes(category) ? 'checked' : '' %>
+                  >
+                  <span><%= category %></span>
+                </label>
+              <% }); %>
+            </div>
+          </fieldset>
+        </li>
+
+        <li class="questionnaire-question">
+          <label for="motivation">2. Why does it matter to you?</label>
           <textarea id="motivation" name="motivation" rows="3" maxlength="2000"><%= answers.motivation || '' %></textarea>
         </li>
 
-        <!-- Question 4 -->
         <li class="questionnaire-question">
-          <label for="deadline">4. When do you want to achieve it?</label>
+          <label for="deadline">3. When do you want to achieve it?</label>
           <input type="date" id="deadline" name="deadline"
             value="<%= answers.deadline || '' %>">
         </li>
 
-        <!-- Question 5
         <li class="questionnaire-question">
-          <label for="improvement">5. What areas do you need to improve?</label>
-          <textarea id="improvement" name="improvement" rows="3" maxlength="2000"><%= answers.improvement || '' %></textarea>
-        </li> --> 
-
-        <!-- Question 6 -->
-        <li class="questionnaire-question">
-          <label for="action">6. What daily actions will get you there?</label>
+          <label for="action">4. What daily actions will get you there?</label>
           <textarea id="action" name="action" rows="3" maxlength="2000"><%= answers.action || '' %></textarea>
         </li>
 
-        <!-- Question 7 -->
         <li class="questionnaire-question">
-          <label for="commitment-days">7. How many days a week can you commit?</label>
+          <label for="commitment-days">5. How many days a week can you commit?</label>
           <select id="commitment-days" name="commitmentDays">
             <option value="">Choose days per week</option>
 
@@ -86,21 +62,18 @@
           </select>
         </li>
 
-        <!-- Question 8 -->
         <li class="questionnaire-question">
-          <label for="obstacle">8. What's holding you back?</label>
+          <label for="obstacle">6. What's holding you back?</label>
           <textarea id="obstacle" name="obstacle" rows="3" maxlength="2000"><%= answers.obstacle || '' %></textarea>
         </li>
 
-        <!-- Question 9 -->
         <li class="questionnaire-question">
-          <label for="accountability">9. How do you want to be held accountable?</label>
+          <label for="accountability">7. How do you want to be held accountable?</label>
           <textarea id="accountability" name="accountability" rows="3" maxlength="2000"><%= answers.accountability || '' %></textarea>
         </li>
-
       </ol>
 
-      <button type="submit">Save and continue</button>
+      <button class="questionnaire-submit" type="submit">Save and continue</button>
     </form>
   </main>
 </div>
