@@ -2,11 +2,11 @@
 <div class="member-layout">
   <%- include('partials/member-navbar') %>
   <main class="page-outline">
-    <h1> My Dashboard</h1>
+    <h1>My Dashboard</h1>
     <%- include('partials/alerts') %>
     <% if (!cards.length) { %>
-      <p>No active challenges.</p>
-      <a href="/challenges">All challenges</a>
+      <p>Join a challenge starting today to log your first check-in here.</p>
+      <a href="/challenges">Find a challenge</a>
     <% } else { %>
       <h2>Active challenges</h2>
       <p><time datetime="<%= today %>"><%= today %></time> · Save before midnight in New York.</p>
@@ -40,7 +40,19 @@
               <p><time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> to
                 <time datetime="<%= challenge.endDate %>"><%= challenge.endDate %></time></p>
               <p><% if (isOwner) { %>Created<% } %><% if (membership) { %><%= isOwner ? ' · ' : '' %><%= membership.leftAt ? 'Left' : 'Joined' %> · <%= daysLogged %> <%= daysLogged === 1 ? 'check-in' : 'check-ins' %><% } %></p>
+              <% if (group.name === 'Upcoming' && membership) { %>
+                <p>Check-ins open <time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> in New York time.</p>
+              <% } else if (membership?.leftAt) { %>
+                <p>Check-ins closed when you left this group.</p>
+              <% } else if (group.name === 'Completed and past') { %>
+                <p>Check-ins closed when this challenge ended.</p>
+              <% } %>
               <div class="challenge-actions">
+                <% if (!membership && group.name !== 'Completed and past') { %>
+                  <a href="/challenges/<%= challenge._id %>/join">Join to log progress</a>
+                <% } else if (group.name === 'Completed and past' && challenge.templateKey) { %>
+                  <a href="/challenges/templates/<%= challenge.templateKey %>">Choose a new start date</a>
+                <% } %>
                 <%- include('partials/challenge-management', { challenge, membership }) %>
               </div>
             </li>

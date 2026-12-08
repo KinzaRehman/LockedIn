@@ -49,7 +49,7 @@
       <form class="challenge-form" method="post" action="/challenges/templates/<%= template.key %>/join">
         <%- include('partials/csrf') %>
         <label for="template-start">Start date (New York time)</label>
-        <input id="template-start" type="date" name="startDate" min="<%= today %>" required>
+        <input id="template-start" type="date" name="startDate" value="<%= startDate %>" min="<%= today %>" required>
         <button type="submit">Join challenge</button>
       </form>
     </section>

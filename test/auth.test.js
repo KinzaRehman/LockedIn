@@ -6,6 +6,7 @@ const { test } = require('node:test');
 const bcrypt = require('bcryptjs');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
+const appDate = require('../utils/appDate');
 
 test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 60000 }, async () => {
   const env = dotenv.parse(readFileSync('.env'));
@@ -18,6 +19,8 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
   const oldPassword = 'Original-pass-24';
   const newPassword = 'Updated-pass-24';
   const fixtureIds = [];
+  const challengeId = new mongoose.Types.ObjectId();
+  const participationId = new mongoose.Types.ObjectId();
   const sessionIds = new Set();
   const child = spawn(process.execPath, ['server.js'], { env: {
     ...process.env, MONGO_URI: env.MONGO_URI, PORT: '0', NODE_ENV: 'development',
@@ -85,6 +88,29 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
     assert.equal((await member.request('/profile', profile)).status, 403);
     assert.equal((await member.request('/profile', { ...profile, currentPassword: oldPassword })).status, 303);
     assert((await member.request('/profile')).body.includes('&lt;b&gt;Focus&lt;/b&gt;'));
+
+    const today = appDate();
+    const template = await member.request('/challenges/templates/10k-steps');
+    assert.match(template.body, new RegExp('name="startDate" value="' + today + '" min="' + today + '"'));
+    const kpiId = new mongoose.Types.ObjectId();
+    await mongoose.connection.collection('challenges').insertOne({
+      _id: challengeId, createdBy: account._id, name: marker,
+      startDate: today, endDate: today, daysPerWeek: 7,
+      dailyKpis: [{ _id: kpiId, label: 'Steps', unit: 'steps', targetType: 'minimum', target: 10000 }]
+    });
+    const checkInPath = '/challenges/' + challengeId + '/check-in';
+    const beforeJoining = await member.request('/dashboard');
+    assert(beforeJoining.body.includes('Join to log progress'));
+    assert(!beforeJoining.body.includes(checkInPath));
+    await mongoose.connection.collection('participations').insertOne({
+      _id: participationId, user: account._id, challenge: challengeId, joinedAt: new Date()
+    });
+    const dashboard = await member.request('/dashboard');
+    assert.equal(dashboard.status, 200);
+    assert(dashboard.body.includes(checkInPath) && dashboard.body.includes('Save progress'));
+    const saved = await member.request(checkInPath, { from: 'dashboard', date: today, ['result-' + kpiId]: '5000' });
+    assert.equal(saved.status, 303, saved.body);
+    assert.match((await member.request(saved.location)).body, /Progress saved/);
     const oldCookie = member.cookie;
     assert.equal((await member.request('/logout', {})).location, '/login');
     member.cookie = oldCookie;
@@ -151,6 +177,9 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
   } finally {
     child.kill('SIGTERM');
     if (mongoose.connection.name === 'locked-in-ejs-dev') {
+      await mongoose.connection.collection('checkins').deleteMany({ participation: participationId });
+      await mongoose.connection.collection('participations').deleteOne({ _id: participationId });
+      await mongoose.connection.collection('challenges').deleteOne({ _id: challengeId });
       await mongoose.connection.collection('users').deleteMany({
         $or: [{ _id: { $in: fixtureIds } }, { email: { $in: emails } }]
       });

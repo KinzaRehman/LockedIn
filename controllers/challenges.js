@@ -33,7 +33,7 @@ exports.getChallenges = async (req, res) => {
 };
 
 // show a starter preview and count current members for each upcoming group
-async function renderTemplate(res, template, error = '', status = 200) {
+async function renderTemplate(res, template, error = '', status = 200, startDate = '') {
   const today = appDate();
   const groups = await Challenge.find({ templateKey: template.key, startDate: { $gte: today }, demoSeed: { $exists: false } })
     .select('startDate').sort({ startDate: 1 }).lean();
@@ -49,7 +49,9 @@ async function renderTemplate(res, template, error = '', status = 200) {
     group.participantCount = participantCounts.get(String(group._id)) || 0;
   }
 
-  return res.status(status).render('challenge-template', { title: 'Locked In', template, groups, today, error });
+  return res.status(status).render('challenge-template', {
+    title: 'Locked In', template, groups, today, error, startDate: startDate >= today ? startDate : today
+  });
 }
 
 // look up a starter by its URL key before showing its preview
@@ -126,7 +128,7 @@ exports.joinTemplate = async (req, res) => {
     result = await joinGroup();
   }
 
-  if (result.error) return renderTemplate(res, template, result.error, result.status);
+  if (result.error) return renderTemplate(res, template, result.error, result.status, startDate);
   res.redirect(303, '/dashboard#challenge-' + result.id);
 };
 
