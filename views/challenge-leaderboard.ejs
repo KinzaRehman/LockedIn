@@ -4,7 +4,9 @@
   <main class="page-outline">
     <nav class="challenge-actions" aria-label="Leaderboard navigation">
       <a href="/leaderboard">All leaderboards</a>
-      <a href="/challenges/<%= challenge.id %>">Challenge details</a>
+      <% if (!challenge.sampleUrl) { %>
+        <a href="/challenges/<%= challenge.id %>">Challenge details</a>
+      <% } %>
     </nav>
     <h1><%= challenge.name %> leaderboard</h1>
     <p>Scores through <time datetime="<%= throughDate %>"><%= throughDate %></time>, New York time.</p>

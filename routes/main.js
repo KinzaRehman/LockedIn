@@ -36,6 +36,7 @@ router.use('/questionnaire', questionnaireRoutes);
 router.get('/dashboard', ensureAuth, addToken, checkIns.getDashboard);
 router.use('/challenges', challengeRoutes);
 router.get('/leaderboard', ensureAuth, addToken, leaderboardController.getLeaderboardIndex);
+router.get('/leaderboard/sample/:key', ensureAuth, addToken, leaderboardController.getSampleChallengeLeaderboard);
 router.get('/inbox', ensureAuth, addToken, homeController.getInbox);
 
 module.exports = router;

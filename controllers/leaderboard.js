@@ -4,6 +4,7 @@ const Participation = require('../models/Participation');
 const CheckIn = require('../models/CheckIn');
 const appDate = require('../utils/appDate');
 const templates = require('../config/challengeTemplates');
+const { showSampleLeaderboard, sampleLeaderboard } = require('../services/sampleLeaderboard');
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
@@ -102,6 +103,23 @@ function average(values) {
   return values.length ? values.reduce((total, value) => total + value, 0) / values.length : 0;
 }
 
+async function loadLeaderboard(today, selected, showDemoData) {
+  const filter = {};
+  if (selected) filter.templateKey = selected;
+  if (!showDemoData) filter.demoSeed = { $exists: false };
+  const challenges = await Challenge.find(filter)
+    .select('name category templateKey demoSeed startDate endDate daysPerWeek dailyKpis')
+    .sort({ createdAt: -1, _id: -1 }).lean();
+  const groups = challenges.filter(challenge => challenge.templateKey);
+  const memberships = await Participation.find({ challenge: { $in: groups.map(group => group._id) } })
+    .select('user challenge joinedAt leftAt').populate('user', 'username demoSeed').lean();
+  const checkIns = await CheckIn.find({
+    participation: { $in: memberships.map(membership => membership._id) },
+    date: { $lte: today }
+  }).select('participation date results').lean();
+  return { challenges, memberships, checkIns };
+}
+
 // combine group scores by template so joining more groups does not add extra weight
 exports.getLeaderboardIndex = async (req, res) => {
   const today = appDate();
@@ -110,20 +128,13 @@ exports.getLeaderboardIndex = async (req, res) => {
     return res.status(400).send('Choose a challenge from the leaderboard filter.');
   }
 
-  const filter = {};
-  if (selected) filter.templateKey = selected;
-  if (!req.app.locals.showDemoData) filter.demoSeed = { $exists: false };
-  const challenges = await Challenge.find(filter)
-    .select('name category templateKey demoSeed startDate endDate daysPerWeek dailyKpis')
-    .sort({ createdAt: -1, _id: -1 }).lean();
-  const groups = challenges.filter(challenge => challenge.templateKey);
-  const groupsById = new Map(groups.map(group => [String(group._id), group]));
-  const memberships = await Participation.find({ challenge: { $in: groups.map(group => group._id) } })
-    .select('user challenge joinedAt leftAt').populate('user', 'username demoSeed').lean();
-  const checkIns = await CheckIn.find({
-    participation: { $in: memberships.map(membership => membership._id) },
-    date: { $lte: today }
-  }).select('participation date results').lean();
+  const showDemoData = req.app.locals.showDemoData;
+  const live = await loadLeaderboard(today, selected, showDemoData);
+  const showSamples = live.memberships.length === 0 && await showSampleLeaderboard();
+  const { challenges, memberships, checkIns } = showSamples
+    ? sampleLeaderboard(today, selected)
+    : live;
+  const groupsById = new Map(challenges.map(group => [String(group._id), group]));
 
   const checkInsByMembership = new Map();
   for (const checkIn of checkIns) {
@@ -134,7 +145,7 @@ exports.getLeaderboardIndex = async (req, res) => {
 
   const members = new Map();
   for (const membership of memberships) {
-    if (!membership.user || (membership.user.demoSeed && !req.app.locals.showDemoData)) continue;
+    if (!membership.user || (membership.user.demoSeed && !showDemoData && !showSamples)) continue;
     const userId = String(membership.user._id);
     const group = groupsById.get(String(membership.challenge));
     const records = checkInsByMembership.get(String(membership._id)) || [];
@@ -192,7 +203,8 @@ exports.getLeaderboardIndex = async (req, res) => {
 
   res.locals.showSampleActivity = challenges.some(challenge => challenge.demoSeed) || rows.some(row => row.isDemo);
   res.render('leaderboard', {
-    title: 'Locked In', challenges, templates, selected, rows,
+    title: 'Locked In', challenges: showSamples ? [...live.challenges, ...challenges] : challenges,
+    templates, selected, rows,
     yourRow: rows.find(row => row.isCurrentUser)
   });
 };
@@ -212,6 +224,23 @@ exports.getChallengeLeaderboard = async (req, res) => {
     date: { $gte: challenge.startDate, $lte: today < challenge.endDate ? today : challenge.endDate }
   }).select('participation date results').lean();
 
+  const visibleMembers = participations.filter(participation => req.app.locals.showDemoData || !participation.user?.demoSeed);
+  renderChallengeLeaderboard(req, res, challenge, visibleMembers, checkIns, today);
+};
+
+exports.getSampleChallengeLeaderboard = async (req, res) => {
+  if (!await showSampleLeaderboard()) return res.status(404).send('Challenge not found.');
+
+  const today = appDate();
+  const { challenges, memberships, checkIns } = sampleLeaderboard(today);
+  const challenge = challenges.find(group => group._id === req.params.key);
+  if (!challenge) return res.status(404).send('Challenge not found.');
+
+  renderChallengeLeaderboard(req, res, challenge,
+    memberships.filter(membership => membership.challenge === challenge._id), checkIns, today);
+};
+
+function renderChallengeLeaderboard(req, res, challenge, participations, checkIns, today) {
   const checkInsByParticipation = new Map();
   for (const checkIn of checkIns) {
     const id = String(checkIn.participation);
@@ -219,8 +248,7 @@ exports.getChallengeLeaderboard = async (req, res) => {
     checkInsByParticipation.get(id).push(checkIn);
   }
 
-  const visibleMembers = participations.filter(participation => req.app.locals.showDemoData || !participation.user?.demoSeed);
-  const rows = visibleMembers.map(participation => {
+  const rows = participations.map(participation => {
     const records = checkInsByParticipation.get(String(participation._id)) || [];
     const { daysLogged, score } = scoreParticipation(challenge, participation, records, today);
     return {
@@ -239,8 +267,8 @@ exports.getChallengeLeaderboard = async (req, res) => {
   res.locals.showSampleActivity = Boolean(challenge.demoSeed) || rows.some(row => row.isDemo);
   res.render('challenge-leaderboard', {
     title: 'Locked In',
-    challenge: { id: challenge._id, name: challenge.name },
+    challenge: { id: challenge._id, name: challenge.name, sampleUrl: challenge.sampleUrl },
     rows,
     throughDate: today < challenge.endDate ? today : challenge.endDate
   });
-};
+}

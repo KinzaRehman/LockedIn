@@ -80,7 +80,7 @@
         <% for (const challenge of challenges) { %>
           <li class="outline-region">
             <h3>
-              <a href="/challenges/<%= challenge._id %>/leaderboard"><%= challenge.name %></a>
+              <a href="<%= challenge.sampleUrl || '/challenges/' + challenge._id + '/leaderboard' %>"><%= challenge.name %></a>
             </h3>
             <p><time datetime="<%= challenge.startDate %>"><%= challenge.startDate %></time> start · <%= challenge.category %></p>
           </li>
