@@ -1,6 +1,7 @@
 const express = require('express');
 const homeController = require('../controllers/home');
 const checkIns = require('../controllers/checkIns');
+const challenges = require('../controllers/challenges');
 const authController = require('../controllers/auth');
 const profileController = require('../controllers/profile');
 const leaderboardController = require('../controllers/leaderboard');
@@ -34,6 +35,7 @@ router.post('/profile', ensureAuth, checkToken, addToken, profileController.post
 // mount the member routes under their own URL prefixes
 router.use('/questionnaire', questionnaireRoutes);
 router.get('/dashboard', ensureAuth, addToken, checkIns.getDashboard);
+router.post('/dashboard/start-challenge', ensureAuth, checkToken, addToken, challenges.joinTemplate);
 router.use('/challenges', challengeRoutes);
 router.get('/leaderboard', ensureAuth, addToken, leaderboardController.getLeaderboardIndex);
 router.get('/leaderboard/sample/:key', ensureAuth, addToken, leaderboardController.getSampleChallengeLeaderboard);

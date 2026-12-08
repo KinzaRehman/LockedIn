@@ -5,6 +5,7 @@ const Participation = require('../models/Participation');
 const CheckIn = require('../models/CheckIn');
 const appDate = require('../utils/appDate');
 const parseFormNumber = require('../utils/parseFormNumber');
+const templates = require('../config/challengeTemplates');
 
 // check membership and challenge dates in New York time
 function canCheckIn(membership, today) {
@@ -107,7 +108,7 @@ async function renderDashboard(req, res, today, submission = {}) {
   // A challenge can disappear from the dashboard if the submission crosses midnight
   const showPageError = submission.error && !cards.some(card => card.error);
   return res.status(submission.status || 200).render('dashboard', {
-    title: 'Locked In', cards, groups, today, error: showPageError ? submission.error : ''
+    title: 'Locked In', cards, groups, today, templates, error: showPageError ? submission.error : ''
   });
 }
 

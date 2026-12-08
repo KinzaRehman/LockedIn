@@ -20,7 +20,6 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
   const newPassword = 'Updated-pass-24';
   const fixtureIds = [];
   const challengeId = new mongoose.Types.ObjectId();
-  const participationId = new mongoose.Types.ObjectId();
   const sessionIds = new Set();
   const child = spawn(process.execPath, ['server.js'], { env: {
     ...process.env, MONGO_URI: env.MONGO_URI, PORT: '0', NODE_ENV: 'development',
@@ -95,18 +94,19 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
     const kpiId = new mongoose.Types.ObjectId();
     await mongoose.connection.collection('challenges').insertOne({
       _id: challengeId, createdBy: account._id, name: marker,
-      startDate: today, endDate: today, daysPerWeek: 7,
+      startDate: today, endDate: today, daysPerWeek: 7, __v: 0, screeningQuestions: [],
       dailyKpis: [{ _id: kpiId, label: 'Steps', unit: 'steps', targetType: 'minimum', target: 10000 }]
     });
     const checkInPath = '/challenges/' + challengeId + '/check-in';
     const beforeJoining = await member.request('/dashboard');
+    assert.match(beforeJoining.body, /action="\/dashboard\/start-challenge"/);
     assert(beforeJoining.body.includes('Join to log progress'));
     assert(!beforeJoining.body.includes(checkInPath));
-    await mongoose.connection.collection('participations').insertOne({
-      _id: participationId, user: account._id, challenge: challengeId, joinedAt: new Date()
-    });
+    const joined = await member.request('/challenges/' + challengeId + '/join', { version: '0' });
+    assert.equal(joined.location, '/dashboard#challenge-' + challengeId);
     const dashboard = await member.request('/dashboard');
     assert.equal(dashboard.status, 200);
+    assert.match(dashboard.body, /Log today’s progress/);
     assert(dashboard.body.includes(checkInPath) && dashboard.body.includes('Save progress'));
     const saved = await member.request(checkInPath, { from: 'dashboard', date: today, ['result-' + kpiId]: '5000' });
     assert.equal(saved.status, 303, saved.body);
@@ -177,8 +177,10 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
   } finally {
     child.kill('SIGTERM');
     if (mongoose.connection.name === 'locked-in-ejs-dev') {
-      await mongoose.connection.collection('checkins').deleteMany({ participation: participationId });
-      await mongoose.connection.collection('participations').deleteOne({ _id: participationId });
+      const participations = mongoose.connection.collection('participations');
+      const ids = await participations.distinct('_id', { challenge: challengeId });
+      await mongoose.connection.collection('checkins').deleteMany({ participation: { $in: ids } });
+      await participations.deleteMany({ challenge: challengeId });
       await mongoose.connection.collection('challenges').deleteOne({ _id: challengeId });
       await mongoose.connection.collection('users').deleteMany({
         $or: [{ _id: { $in: fixtureIds } }, { email: { $in: emails } }]

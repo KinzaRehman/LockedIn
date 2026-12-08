@@ -4,11 +4,21 @@
   <main class="page-outline">
     <h1>My Dashboard</h1>
     <%- include('partials/alerts') %>
+    <h2>Log today’s progress</h2>
     <% if (!cards.length) { %>
-      <p>Join a challenge starting today to log your first check-in here.</p>
-      <a href="/challenges">Find a challenge</a>
+      <form method="post" action="/dashboard/start-challenge" class="challenge-form">
+        <%- include('partials/csrf') %>
+        <input type="hidden" name="startDate" value="<%= today %>">
+        <label for="dashboard-starter">Choose a starter challenge</label>
+        <select name="templateKey" id="dashboard-starter" required>
+          <option value="">Select a challenge</option>
+          <% for (const template of templates) { %>
+            <option value="<%= template.key %>"><%= template.name %></option>
+          <% } %>
+        </select>
+        <button type="submit">Start today</button>
+      </form>
     <% } else { %>
-      <h2>Active challenges</h2>
       <p><time datetime="<%= today %>"><%= today %></time> · Save before midnight in New York.</p>
       <ul class="outline-sections challenge-list">
         <% for (const card of cards) { %>
@@ -18,10 +28,10 @@
             <h3 id="<%= headingId %>"><a href="/challenges/<%= challenge._id %>"><%= challenge.name %></a></h3>
             <% if (card.isOwner) { %><p>Created · Joined</p><% } %>
             <p>Day <%= card.day %> of <%= card.duration %></p>
+            <%- include('partials/check-in-form', { challenge, today, values: card.values, error: card.error, message: card.message, onDashboard: true, headingId }) %>
+            <p>Today’s score: <strong><%= card.percentage === null ? 'No check-in yet' : card.percentage + '%' %></strong></p>
             <label for="progress-<%= challenge._id %>">Progress · <%= card.daysLogged %> / <%= card.duration %> <%= card.duration === 1 ? 'day' : 'days' %> logged</label>
             <progress id="progress-<%= challenge._id %>" max="<%= card.duration %>" value="<%= card.daysLogged %>"></progress>
-            <p>Today’s score: <strong><%= card.percentage === null ? 'No check-in yet' : card.percentage + '%' %></strong></p>
-            <%- include('partials/check-in-form', { challenge, today, values: card.values, error: card.error, message: card.message, onDashboard: true, headingId }) %>
             <div class="challenge-actions">
               <%- include('partials/challenge-management', { challenge, membership: card.membership }) %>
             </div>
@@ -49,7 +59,15 @@
               <% } %>
               <div class="challenge-actions">
                 <% if (!membership && group.name !== 'Completed and past') { %>
-                  <a href="/challenges/<%= challenge._id %>/join">Join to log progress</a>
+                  <% if (!challenge.templateKey && !challenge.screeningQuestions?.length && Number.isInteger(challenge.__v)) { %>
+                    <form method="post" action="/challenges/<%= challenge._id %>/join">
+                      <%- include('partials/csrf') %>
+                      <input type="hidden" name="version" value="<%= challenge.__v %>">
+                      <button type="submit">Join to log progress</button>
+                    </form>
+                  <% } else { %>
+                    <a href="/challenges/<%= challenge._id %>/join">Join to log progress</a>
+                  <% } %>
                 <% } else if (group.name === 'Completed and past' && challenge.templateKey) { %>
                   <a href="/challenges/templates/<%= challenge.templateKey %>">Choose a new start date</a>
                 <% } %>

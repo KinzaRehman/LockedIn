@@ -63,7 +63,7 @@ exports.getTemplate = async (req, res) => {
 
 // join or create the group for the selected date without allowing overlapping memberships
 exports.joinTemplate = async (req, res) => {
-  const template = templates.find(item => item.key === req.params.key);
+  const template = templates.find(item => item.key === (req.params.key ?? req.body?.templateKey));
   if (!template) return res.status(404).send('Challenge not found.');
 
   const startDate = req.body?.startDate;
