@@ -91,7 +91,7 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
     assert.equal((await member.request('/profile')).location, '/login');
     await member.request('/login');
     assert.equal((await member.request('/login', { email: emails[1], password: 'wrong' })).status, 401);
-    assert.equal((await member.request('/login', { email: emails[1], password: oldPassword })).location, '/dashboard');
+    assert.equal((await member.request('/login', { identifier: ' ' + marker + ' ', password: oldPassword })).location, '/dashboard');
 
     const legacy = await users.insertOne({
       username: marker + '-legacy', email: ' ' + emails[2].toUpperCase() + ' ',
@@ -99,7 +99,7 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
     });
     fixtureIds.push(legacy.insertedId);
     await guest.request('/login');
-    assert.equal((await guest.request('/login', { email: emails[2], password: oldPassword })).location, '/dashboard');
+    assert.equal((await guest.request('/login', { identifier: emails[2].toUpperCase(), password: oldPassword })).location, '/dashboard');
 
     await guest.request('/forgot-password');
     const unknown = await guest.request('/forgot-password', { email: marker + '-unknown@example.invalid' });

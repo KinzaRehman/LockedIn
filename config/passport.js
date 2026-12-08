@@ -4,13 +4,16 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const findUserByEmail = require('../services/findUserByEmail');
 
-// register the email-and-password strategy and the session callbacks
+// register the sign-in strategy and the session callbacks
 module.exports = function configurePassport(passport) {
   // the login controller calls this strategy when the sign-in form is submitted
-  passport.use(new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
+  passport.use(new LocalStrategy({ usernameField: 'identifier' }, async (identifier, password, done) => {
     try {
-      const user = await findUserByEmail(email, '+password +sessionVersion');
-      if (!user || user.demoSeed) return done(null, false, { message: 'Invalid email or password.' });
+      const selection = '+password +sessionVersion';
+      const user = (identifier.includes('@') && await findUserByEmail(identifier, selection)) ||
+        await User.findOne({ username: identifier }).select(selection);
+      const invalidCredentials = { message: 'Invalid username, email, or password.' };
+      if (!user || user.demoSeed) return done(null, false, invalidCredentials);
 
       if (!/^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(user.password)) {
         return done(null, false, {
@@ -20,7 +23,7 @@ module.exports = function configurePassport(passport) {
 
       // compare the entered password with the existing bcrypt hash
       if (!await bcrypt.compare(password, user.password)) {
-        return done(null, false, { message: 'Invalid email or password.' });
+        return done(null, false, invalidCredentials);
       }
 
       return done(null, user);

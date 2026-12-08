@@ -3,8 +3,8 @@
   <h1>Log in</h1>
   <form method="post" action="/login">
     <%- include('partials/csrf') %>
-    <label for="email">Email</label>
-    <input id="email" type="email" name="email" autocomplete="email" value="<%= email %>" required>
+    <label for="identifier">Username or email</label>
+    <input id="identifier" type="text" name="identifier" autocomplete="username" autocapitalize="none" value="<%= identifier %>" required>
     <label for="password">Password</label>
     <input id="password" type="password" name="password" autocomplete="current-password" required>
     <%- include('partials/alerts') %>

@@ -39,7 +39,7 @@ module.exports = function authRateLimit(req, res, next) {
   const minuteLabel = minutes === 1 ? 'minute' : 'minutes';
   res.set('Retry-After', String(seconds));
   return res.status(429).render(view, {
-    title: 'Locked In', email: '', username: '', token: '',
+    title: 'Locked In', identifier: '', email: '', username: '', token: '',
     error: `Too many ${action} attempts. Try again in ${minutes} ${minuteLabel}.`
   });
 };

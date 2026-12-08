@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const { randomBytes, createHash } = require('node:crypto');
 const User = require('../models/User');
 const findUserByEmail = require('../services/findUserByEmail');
-const { sendPasswordReset } = require('../services/passwordResetEmail');
+const { passwordResetEmailConfigured, sendPasswordReset } = require('../services/passwordResetEmail');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const tokenPattern = /^[a-f0-9]{64}$/;
@@ -16,21 +16,24 @@ function validPassword(password) {
 
 // show the login form
 exports.getLogin = (req, res) => {
-  res.render('login', { title: 'Locked In', email: '' });
+  res.render('login', { title: 'Locked In', identifier: '' });
 };
 
 // check the login with Passport and start a session
 exports.postLogin = (req, res, next) => {
-  const { email, password } = req.body || {};
-  if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
+  const submittedIdentifier = req.body?.identifier ?? req.body?.email;
+  const identifier = typeof submittedIdentifier === 'string' ? submittedIdentifier.trim() : '';
+  const password = req.body?.password;
+  if (!identifier || typeof password !== 'string' || !password) {
     return res.status(400).render('login', {
-      title: 'Locked In', email: typeof email === 'string' ? email : '', error: 'Email and password are required.'
+      title: 'Locked In', identifier, error: 'Enter your username or email and your password.'
     });
   }
 
+  req.body.identifier = identifier;
   passport.authenticate('local', (error, user, info) => {
     if (error) return next(error);
-    if (!user) return res.status(401).render('login', { title: 'Locked In', email, error: info.message });
+    if (!user) return res.status(401).render('login', { title: 'Locked In', identifier, error: info.message });
 
     // Passport starts a fresh session after the password is checked
     req.logIn(user, error => {
@@ -114,12 +117,22 @@ exports.postForgotPassword = async (req, res) => {
     return res.status(400).render('forgot-password', { ...fields, error: 'Enter a valid email address.' });
   }
 
+  const emailConfigured = passwordResetEmailConfigured();
+  if (process.env.NODE_ENV === 'production' && !emailConfigured) {
+    console.error('Password recovery requires RESEND_API_KEY and EMAIL_FROM.');
+    return res.status(503).render('forgot-password', {
+      ...fields, error: 'Password reset email is temporarily unavailable. Try again later.'
+    });
+  }
+
   const user = await findUserByEmail(email);
   if (user && !user.demoSeed) {
     // send the raw token in the link and save only its hash
     const token = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(token).digest('hex');
-    const resetUrl = new URL('/reset-password', process.env.APP_URL || process.env.CLIENT_URL || 'http://localhost:5000');
+    const baseUrl = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL ||
+      process.env.CLIENT_URL || 'http://localhost:5000';
+    const resetUrl = new URL('/reset-password', baseUrl);
     resetUrl.searchParams.set('token', token);
 
     // if the account email changed in the meantime, skip this request
@@ -136,17 +149,15 @@ exports.postForgotPassword = async (req, res) => {
         await User.updateOne({ _id: user.id, passwordResetToken: tokenHash }, {
           $unset: { passwordResetToken: 1, passwordResetExpires: 1 }
         });
-        console.error('Password recovery delivery failed:', error.name);
+        console.error('Password recovery delivery failed:', error.status ?? error.name);
       }
     }
   }
 
   // return the same message for known and unknown addresses
-  const terminalDelivery = process.env.NODE_ENV !== 'production' &&
-    (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM);
-  const message = terminalDelivery
-    ? 'If the account exists, check the server terminal for a reset link. It expires in 30 minutes.'
-    : 'If the account exists, we sent a reset link. It expires in 30 minutes.';
+  const message = emailConfigured
+    ? 'If this is the email on your account, check your inbox and spam folder for a reset link. The link expires in 30 minutes.'
+    : 'If the account exists, check the server terminal for a reset link. It expires in 30 minutes.';
   res.render('forgot-password', { ...fields, message });
 };
 

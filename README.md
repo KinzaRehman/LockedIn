@@ -60,3 +60,5 @@ sequenceDiagram
 4. Run `npm start` and open [http://localhost:3030](http://localhost:3030).
 
 If `PORT` is unset, the server uses port 5000. Local password reset links appear in the server terminal when email delivery is unset.
+
+For password reset email on Render, set `RESEND_API_KEY` and `EMAIL_FROM` in the service's environment. Use a sender address on a [domain verified in Resend](https://resend.com/docs/dashboard/domains/introduction). Reset links use `APP_URL` when set and otherwise use Render's public service URL. If Resend rejects a request, check the HTTP status in the Render logs and the corresponding request in Resend Logs.
