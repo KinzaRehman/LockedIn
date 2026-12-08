@@ -9,6 +9,7 @@ const dailyKpiSchema = new mongoose.Schema({
   targetType: { type: String, required: true, enum: ['minimum', 'maximum'] },
   personalGoal: Boolean
 });
+//add more details here 
 
 const screeningQuestionSchema = new mongoose.Schema({
   prompt: { type: String, required: true, maxlength: 300 }
