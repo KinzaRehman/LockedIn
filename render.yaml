@@ -1,8 +1,8 @@
 services:
   - type: web
-    name: agrainofsalt
+    name: lockin
     env: node
-    plan: free
+    plan: starter
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health

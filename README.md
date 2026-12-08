@@ -2,7 +2,7 @@
 
 Locked In is a community challenge tracker. Choose a starter challenge, log daily check-ins, and compare progress with your group.
 
-[Visit Locked In](https://agrainofsalt.onrender.com)
+[Visit Locked In](https://lockin-4ky0.onrender.com)
 
 ## Completed MVP features
 
@@ -48,7 +48,7 @@ sequenceDiagram
     M->>D: Read saved data
     D-->>M: Return records
     M-->>C: Return challenge and check-in data
-    C->>V: Render updated progress and today's score
+    C-->>V: Render updated progress and today's score
     V-->>B: Return dashboard HTML
 ```
 
