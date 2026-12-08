@@ -20,7 +20,7 @@ const challengeSchema = new mongoose.Schema({
     ref: 'User',
     index: true,
     required: function () { return !this.templateKey; }
-  },
+  }, 
   demoSeed: String,
   templateKey: { type: String, immutable: true },
   name: { type: String, required: true, maxlength: 100 },
