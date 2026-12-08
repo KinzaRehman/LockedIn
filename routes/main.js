@@ -13,7 +13,10 @@ const authRateLimit = require('../middleware/authRateLimit');
 
 const router = express.Router();
 
-router.get('/', homeController.getIndex);
+router.get('/', (req, res, next) => {
+  if (req.isAuthenticated()) return addToken(req, res, next);
+  next();
+}, homeController.getIndex);
 router.get('/api/health', homeController.getHealth);
 
 router.get('/login', ensureGuest, addToken, authController.getLogin);

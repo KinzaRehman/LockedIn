@@ -1,17 +1,19 @@
-<nav class="member-nav" aria-label="Member navigation">
-  <% const links = [
-    ['Questionnaire', '/questionnaire'],
-    ['All challenges', '/challenges'],
-    ['My Dashboard', '/dashboard'],
-    ['Leaderboard', '/leaderboard'],
-    ['Messages', '/inbox'],
-    ['Profile', '/profile']
-  ]; %>
-  <% for (const [label, path] of links) { %>
-    <a href="<%= path %>"<% if (currentPath === path) { %> aria-current="page"<% } %>><%= label %></a>
-  <% } %>
-  <form method="post" action="/logout">
-    <%- include('csrf') %>
-    <button type="submit">Log out</button>
-  </form>
+<nav id="header-navigation" class="header-navigation member-nav" aria-label="Main navigation">
+  <a class="nav-trigger" href="/dashboard"<% if (currentPath === '/dashboard') { %> aria-current="page"<% } %>>Dashboard</a>
+  <%- include('nav-dropdown', {
+    id: 'challenges', label: 'Challenges', active: currentPath.startsWith('/challenges'),
+    items: [
+      { path: '/challenges', icon: 'compass', title: 'Explore Challenges', description: 'Pick a challenge and choose when to start.' },
+      { path: '/challenges/mine', icon: 'list', title: 'My Challenges', description: 'Log today’s progress.' },
+      { path: '/challenges/new', icon: 'plus', title: 'Create a Challenge' }
+    ]
+  }) %>
+  <%- include('nav-dropdown', {
+    id: 'community', label: 'Community',
+    active: currentPath.startsWith('/leaderboard') || currentPath.endsWith('/leaderboard') || currentPath === '/inbox',
+    items: [
+      { path: '/leaderboard', icon: 'rank', title: 'Leaderboard' },
+      { path: '/inbox', icon: 'message', title: 'Messages' }
+    ]
+  }) %>
 </nav>

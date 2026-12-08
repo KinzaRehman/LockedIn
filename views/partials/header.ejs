@@ -7,6 +7,7 @@
     <title><%= title %></title>
     <%# set the theme before loading the stylesheet so the page paints with the right colors %>
     <script src="/js/theme.js"></script>
+    <script src="/js/navigation.js" defer></script>
     <link rel="stylesheet" href="/css/style.css">
   </head>
   <body>
@@ -15,20 +16,34 @@
       <header class="site-header">
         <div class="site-header-inner">
           <%- include('brand') %>
-          <% if (!signedIn) { %>
+          <button type="button" class="nav-trigger nav-mobile-toggle" aria-label="Navigation"
+            aria-expanded="false" aria-controls="header-navigation">
+            <%- include('nav-icon', { icon: 'menu' }) %>
+          </button>
+          <% if (signedIn) { %>
+            <%- include('member-navbar') %>
+          <% } else { %>
             <%- include('navbar') %>
-          <% } else if (['/forgot-password', '/reset-password'].includes(currentPath)) { %>
-            <a href="/dashboard">Dashboard</a>
           <% } %>
           <div class="site-header-tools">
-            <button type="button" class="theme-toggle" role="switch" aria-checked="false">
+            <button type="button" class="theme-toggle" role="switch" aria-label="Dark mode" aria-checked="false">
               <span class="theme-toggle-track" aria-hidden="true">
                 <span class="theme-toggle-thumb"></span>
               </span>
-              Dark mode
             </button>
+            <% if (signedIn) { %>
+              <%- include('nav-dropdown', {
+                id: 'profile', label: 'Profile', active: ['/profile', '/questionnaire'].includes(currentPath),
+                items: [
+                  { path: '/profile', icon: 'profile', title: 'My Profile' },
+                  { path: '/questionnaire', icon: 'settings', title: 'Settings', description: 'Change your goals and weekly commitment.' },
+                  { path: '/logout', icon: 'logout', title: 'Log Out', post: true }
+                ]
+              }) %>
+            <% } %>
           </div>
         </div>
+        <div class="nav-backdrop" hidden></div>
       </header>
       <div id="main-content" class="site-content" tabindex="-1">
         <% if (showSampleActivity) { %><p class="sample-activity">This demo contains sample activity.</p><% } %>

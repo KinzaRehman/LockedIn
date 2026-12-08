@@ -1,0 +1,34 @@
+<div class="nav-dropdown nav-dropdown--<%= id %>">
+  <button type="button" class="nav-trigger<%= active ? ' is-current' : '' %>" id="nav-trigger-<%= id %>"
+    aria-label="<%= label %>" aria-expanded="false" aria-controls="nav-panel-<%= id %>">
+    <% if (id === 'profile') { %>
+      <%- include('nav-icon', { icon: 'profile' }) %>
+    <% } else { %>
+      <%= label %>
+      <%- include('nav-icon', { icon: 'chevron' }) %>
+    <% } %>
+  </button>
+  <ul class="nav-panel<%= id === 'profile' ? '' : ' nav-panel--split' %>" id="nav-panel-<%= id %>" aria-labelledby="nav-trigger-<%= id %>" hidden>
+    <% for (const [index, item] of items.entries()) { %>
+      <li<% if (index === 0 && id !== 'profile') { %> class="nav-feature"<% } %>>
+        <% if (item.post) { %>
+          <form method="post" action="<%= item.path %>">
+            <%- include('csrf') %>
+            <button class="nav-item" type="submit">
+              <%- include('nav-icon', { icon: item.icon }) %>
+              <span><%= item.title %></span>
+            </button>
+          </form>
+        <% } else { %>
+          <a class="nav-item" href="<%= item.path %>"<% if (currentPath === item.path) { %> aria-current="page"<% } %>>
+            <%- include('nav-icon', { icon: item.icon }) %>
+            <span>
+              <%= item.title %>
+              <% if (item.description) { %><small><%= item.description %></small><% } %>
+            </span>
+          </a>
+        <% } %>
+      </li>
+    <% } %>
+  </ul>
+</div>
