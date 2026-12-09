@@ -15,7 +15,7 @@ Locked In is a community challenge tracker. Choose a starter challenge, log dail
 ## Planned features
 
 - Custom challenge creation. The Create Challenge page shows a coming-soon message.
-- Community and messaging. The Messages page shows a coming-soon message.
+- Challenge discussion. Members can comment on the challenge page and see recent activity in the Inbox. Direct messages are in progress.
 
 ## Tech stack
 

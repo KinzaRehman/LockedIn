@@ -41,6 +41,26 @@
       <% } %>
       <%- include('partials/challenge-management', { challenge, membership }) %>
     </div>
+    <section id="discussion" class="outline-region challenge-discussion" aria-labelledby="discussion-title">
+      <h2 id="discussion-title">Discussion</h2>
+      <% if (canDiscuss) { %>
+        <form class="challenge-form" method="post" action="/challenges/<%= challenge._id %>/comments#discussion">
+          <%- include('partials/csrf') %>
+          <% if (commentError) { %><p id="comment-error" role="alert"><%= commentError %></p><% } %>
+          <label for="challenge-comment">Leave a comment</label>
+          <textarea id="challenge-comment" name="comment" rows="3" maxlength="2000" required<% if (commentError) { %> aria-invalid="true" aria-describedby="comment-error"<% } %>></textarea>
+          <button type="submit">Post comment</button>
+        </form>
+        <% if (comments.length) { %>
+          <h3>Recent comments</h3>
+          <%- include('partials/challenge-comments', { comments }) %>
+        <% } else { %>
+          <p>No comments yet.</p>
+        <% } %>
+      <% } else { %>
+        <p>Join this challenge to read and leave comments.</p>
+      <% } %>
+    </section>
   </main>
 </div>
 <%- include('partials/footer') %>

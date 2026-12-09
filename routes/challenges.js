@@ -22,6 +22,7 @@ router.get('/templates/:key', addToken, challenges.getTemplate);
 router.post('/templates/:key/join', checkToken, addToken, challenges.joinTemplate);
 router.get('/new', addToken, challenges.getNewChallenge);
 router.get('/:id', addToken, challenges.getChallenge);
+router.post('/:id/comments', checkToken, addToken, challenges.postComment);
 router.get('/:id/leaderboard', addToken, leaderboard.getChallengeLeaderboard);
 
 router.get('/:id/join', addToken, participation.getJoin);

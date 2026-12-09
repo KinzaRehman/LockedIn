@@ -1058,6 +1058,74 @@ button:disabled {
   max-width: 40rem;
 }
 
+.challenge-discussion {
+  scroll-margin-top: 84px;
+}
+
+.challenge-discussion button {
+  align-self: flex-start;
+}
+
+.challenge-comments {
+  padding: 0;
+  list-style: none;
+}
+
+.challenge-comments li {
+  padding-block: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.challenge-comments time {
+  margin-inline-start: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.challenge-comments p {
+  margin: 8px 0 0;
+}
+
+.challenge-preview-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-inline-size: 0;
+  margin: 0 0 16px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--border);
+}
+
+.challenge-preview-fields legend {
+  padding-inline: 4px;
+  font-weight: bold;
+}
+
+.challenge-preview-fields label {
+  display: grid;
+  gap: 4px;
+}
+
+.challenge-preview-fields .challenge-preview-option {
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.challenge-preview-option input {
+  accent-color: var(--link);
+}
+
+.challenge-preview-option small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.challenge-preview textarea {
+  resize: vertical;
+}
+
 .auth textarea,
 .challenge-form textarea,
 .challenge-form select {

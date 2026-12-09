@@ -1,6 +1,7 @@
 // browse existing challenges and join predefined groups
 const mongoose = require('mongoose');
 const Challenge = require('../models/Challenge');
+const Message = require('../models/Message');
 const Participation = require('../models/Participation');
 const User = require('../models/User');
 const appDate = require('../utils/appDate');
@@ -137,21 +138,53 @@ exports.getNewChallenge = (req, res) => {
   res.render('challenge-form', { title: 'Locked In' });
 };
 
-// set which actions the current member can take
-exports.getChallenge = async (req, res) => {
+async function findVisibleChallenge(req) {
   const challenge = await Challenge.findById(req.params.id).populate('createdBy', 'username').lean();
-  if (!challenge || (challenge.demoSeed && !req.app.locals.showDemoData)) {
-    return res.status(404).send('Challenge not found.');
-  }
-  res.locals.showSampleActivity = Boolean(challenge.demoSeed);
+  return challenge && (!challenge.demoSeed || req.app.locals.showDemoData) ? challenge : null;
+}
 
-  const membership = await Participation.findOne({ user: req.user.id, challenge: challenge._id }).lean();
+async function renderChallenge(res, challenge, membership, commentError = null) {
+  const canDiscuss = Boolean(membership && !membership.leftAt);
+  const comments = canDiscuss ? await Message.find({
+    kind: 'challenge', challenge: challenge._id, deletedAt: null
+  }).select('sender body createdAt').populate('sender', 'username')
+    .sort({ createdAt: -1, _id: -1 }).limit(50).lean() : [];
+
+  res.locals.showSampleActivity = Boolean(challenge.demoSeed);
   const today = appDate();
-  res.render('challenge', {
+  return res.status(commentError ? 422 : 200).render('challenge', {
     title: 'Locked In',
     challenge: withDuration(challenge),
     membership,
+    canDiscuss,
+    comments,
+    commentError,
     canJoin: !membership && !challenge.templateKey && today <= challenge.endDate,
     canCheckIn: Boolean(membership && !membership.leftAt && today >= challenge.startDate && today <= challenge.endDate)
   });
+}
+
+exports.getChallenge = async (req, res) => {
+  const challenge = await findVisibleChallenge(req);
+  if (!challenge) {
+    return res.status(404).send('Challenge not found.');
+  }
+  const membership = await Participation.findOne({ user: req.user.id, challenge: challenge._id }).lean();
+  return renderChallenge(res, challenge, membership);
+};
+
+exports.postComment = async (req, res) => {
+  const challenge = await findVisibleChallenge(req);
+  if (!challenge) return res.status(404).send('Challenge not found.');
+
+  const membership = await Participation.findOne({ user: req.user.id, challenge: challenge._id, leftAt: null }).lean();
+  if (!membership) return res.status(403).send('Join this challenge to comment.');
+
+  const body = typeof req.body?.comment === 'string' ? req.body.comment.trim() : '';
+  if (!body || body.length > 2000) {
+    return renderChallenge(res, challenge, membership, 'Enter a comment between 1 and 2,000 characters.');
+  }
+
+  await Message.create({ kind: 'challenge', challenge: challenge._id, sender: req.user.id, body });
+  return res.redirect(303, `/challenges/${challenge._id}#discussion`);
 };

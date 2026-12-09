@@ -1,8 +1,22 @@
 <%- include('partials/header') %>
+<% const recentComments = locals.comments ?? []; %>
 <div class="member-layout">
   <main class="page-outline">
-    <h1>Community &amp; Messaging</h1>
-    <p>Work IP</p>
+    <h1>Inbox</h1>
+    <section class="outline-region" aria-labelledby="challenge-activity">
+      <h2 id="challenge-activity">Challenge activity</h2>
+      <% if (recentComments.length) { %>
+        <p>Recent comments from challenges you’ve joined.</p>
+        <%- include('partials/challenge-comments', { comments: recentComments }) %>
+      <% } else { %>
+        <p>No comments from your challenges yet.</p>
+        <a href="/challenges">Browse challenges</a>
+      <% } %>
+    </section>
+    <section class="outline-region" aria-labelledby="direct-messages">
+      <h2 id="direct-messages">Direct messages</h2>
+      <p> No Messages</p>
+    </section>
   </main>
 </div>
 <%- include('partials/footer') %>

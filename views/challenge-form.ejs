@@ -2,7 +2,39 @@
 <div class="member-layout">
   <main class="page-outline">
     <h1>Create Challenge</h1>
-    <p>Custom challenges are coming soon.</p>
+    <p id="challenge-preview-note">I’m still working on this page. You can try setting up a challenge here, but it won’t save yet.</p>
+
+    <div class="challenge-form challenge-preview" role="group" aria-labelledby="challenge-preview-title" aria-describedby="challenge-preview-note">
+      <h2 id="challenge-preview-title">Set up your challenge</h2>
+
+      <fieldset class="challenge-preview-fields">
+        <legend>Who is it for?</legend>
+        <label class="challenge-preview-option">
+          <input type="radio" name="challenge-type" value="personal" checked>
+          <span><strong>Personal challenge</strong><small>Just for you.</small></span>
+        </label>
+        <label class="challenge-preview-option">
+          <input type="radio" name="challenge-type" value="community">
+          <span><strong>Community challenge</strong><small>Other members can join.</small></span>
+        </label>
+      </fieldset>
+
+      <fieldset class="challenge-preview-fields">
+        <legend>Challenge details</legend>
+        <label>Challenge name <input type="text" placeholder="e.g. Walk Every Day"></label>
+        <label>Daily goal <input type="text" placeholder="e.g. Walk for 20 minutes"></label>
+        <label>Duration
+          <select>
+            <option>7 days</option>
+            <option selected>14 days</option>
+            <option>30 days</option>
+          </select>
+        </label>
+        <label>Description <textarea rows="2" placeholder="e.g. Take a walk after lunch every day"></textarea></label>
+      </fieldset>
+    </div>
+
+    <p><a href="/challenges">Browse existing challenges</a></p>
   </main>
 </div>
 <%- include('partials/footer') %>

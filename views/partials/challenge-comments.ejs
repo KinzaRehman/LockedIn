@@ -1,0 +1,15 @@
+<% const commentDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }); %>
+<ul class="challenge-comments" role="list">
+  <% for (const comment of comments) { %>
+    <li>
+      <% if (comment.challenge) { %>
+        <p><a href="/challenges/<%= comment.challenge._id %>#discussion"><%= comment.challenge.name %></a><% if (comment.challenge.demoSeed) { %> · Sample challenge<% } %></p>
+      <% } %>
+      <strong><%= comment.sender?.username || 'Former member' %></strong>
+      <% if (comment.createdAt instanceof Date && Number.isFinite(comment.createdAt.getTime())) { %>
+        <time datetime="<%= comment.createdAt.toISOString() %>"><%= commentDate.format(comment.createdAt) %></time>
+      <% } %>
+      <p class="challenge-description"><%= comment.body %></p>
+    </li>
+  <% } %>
+</ul>
