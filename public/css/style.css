@@ -692,11 +692,10 @@ button:disabled {
   margin-top: 24px;
 }
 
-/* styles for the landing intro and steps */
 .landing {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 64px 24px 0;
+  padding: 0 24px;
 }
 
 .landing p {
@@ -705,26 +704,28 @@ button:disabled {
 
 .landing-hero {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   align-items: center;
-  gap: 64px;
-  padding-bottom: 40px;
+  gap: clamp(20px, 4vw, 48px);
+  padding-block: 36px 28px;
 }
 
 .landing h1 {
   max-width: 660px;
-  margin: 0 0 24px;
+  margin: 0 0 14px;
   font-size: clamp(38px, 5.4vw, 68px);
   line-height: 1.07;
   letter-spacing: -.045em;
 }
 
 .landing h1 span {
+  display: block;
   color: var(--link);
 }
 
 .landing-intro {
   max-width: 550px;
+  margin: 0;
   font-size: 18px;
   color: var(--muted);
 }
@@ -734,7 +735,11 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 24px;
-  margin-top: 28px;
+  margin-top: 18px;
+}
+
+.landing-actions .landing-button {
+  border-radius: 0;
 }
 
 .landing-button {
@@ -762,19 +767,19 @@ button:disabled {
 .landing-returning {
   font-size: 14px;
   color: var(--muted);
-  margin-top: 22px;
+  margin: 18px 0 0;
 }
 
 .landing-section {
   border-top: 1px solid var(--border);
-  padding: 32px 0;
-  scroll-margin-top: 24px;
+  padding-block: 24px;
+  scroll-margin-top: 84px;
 }
 
 .landing-section h2 {
   font-size: clamp(26px, 3vw, 36px);
   letter-spacing: -.03em;
-  margin: 0 0 24px;
+  margin: 0 0 14px;
 }
 
 .landing-steps {
@@ -782,17 +787,27 @@ button:disabled {
   grid-template-columns: repeat(3, 1fr);
   list-style: none;
   padding: 0;
-  gap: 32px;
-  margin: 36px 0 0;
+  gap: 12px;
+  margin: 0;
 }
 
 .landing-steps li {
-  padding: 24px;
+  padding: 16px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
 
+.landing-step-number {
+  color: var(--link);
+  font-size: 0.875rem;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
 .landing-steps h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   font-size: 19px;
   margin: 0 0 8px;
 }
@@ -802,27 +817,44 @@ button:disabled {
   margin: 0;
 }
 
-@media (max-width: 720px) {
-  .landing {
-    padding-top: 36px;
-  }
+.landing-about h2,
+.landing-about-tagline {
+  text-align: center;
+}
 
+.landing-about p {
+  margin: 0 0 12px;
+}
+
+.landing-about h2 {
+  margin-bottom: 8px;
+}
+
+.landing-about .landing-about-tagline {
+  margin-bottom: 16px;
+  color: var(--link);
+}
+
+.landing-about-copy {
+  max-width: 68ch;
+  margin-inline: auto;
+  text-align: start;
+}
+
+.landing-research-link {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
   .landing-hero {
     grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .landing-hero {
-    padding-bottom: 40px;
+    padding-block: 24px;
   }
 
   .landing-steps {
     grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .landing-section {
-    padding: 36px 0;
   }
 }
 
@@ -965,10 +997,43 @@ button:disabled {
 /* the leaning-in illustration carries the focus motif from the app icon */
 .landing-focus-mark {
   display: block;
-  width: 192px;
-  max-width: 100%;
+  width: min(100%, clamp(112px, 22vw, 192px));
   height: auto;
-  margin: 0 auto 24px;
+  margin: 0 auto 8px;
+  background: #F4F3EF;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero .landing-focus-mark {
+    animation: landing-focus-arrive 650ms ease-out;
+    transform-origin: center bottom;
+  }
+
+  .landing-actions .landing-button {
+    transition: transform 160ms ease-out;
+  }
+
+  .landing-actions .landing-button:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+
+  .landing-actions .landing-button:active {
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-focus-arrive {
+  from {
+    transform: translateY(8px) rotate(-5deg);
+  }
+
+  60% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+
+  to {
+    transform: none;
+  }
 }
 
 .challenge-list {
