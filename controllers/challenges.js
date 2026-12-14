@@ -69,6 +69,9 @@ exports.joinTemplate = async (req, res) => {
   const endDate = date.toISOString().slice(0, 10);
   if (!calendarDate(endDate)) return renderTemplate(res, template, 'Choose an earlier start date.', 400);
 
+
+
+
   const userId = req.user.id;
   const templateKey = template.key;
   const joinGroup = () => mongoose.connection.transaction(async session => {
@@ -81,6 +84,9 @@ exports.joinTemplate = async (req, res) => {
       if (membership) return { id: challenge.id };
     }
 
+
+
+    
     const memberships = await Participation.find({ user: userId, leftAt: null })
       .select('challenge').session(session);
     const joinedChallengeIds = memberships.map(membership => membership.challenge);
