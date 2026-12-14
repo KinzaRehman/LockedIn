@@ -8,9 +8,8 @@ const { showSampleLeaderboard, sampleLeaderboard } = require('../services/sample
 
 const millisecondsPerDay = 24 * 60 * 60 * 1000;
 
-// score eligible days by week, then weight the weeks by expected check-ins
+
 function scoreParticipation(challenge, participation, checkIns, today) {
-  // Count only dates within both the challenge and the member's participation, through today.
   const joinedDate = appDate(participation.joinedAt);
   const startDate = joinedDate > challenge.startDate ? joinedDate : challenge.startDate;
   const endDates = [challenge.endDate, today];
@@ -22,8 +21,8 @@ function scoreParticipation(challenge, participation, checkIns, today) {
     return date >= startDate && date <= endDate;
   });
 
-  // Each daily score averages the KPI percentages, Minimum targets earn proportional
-  // credit up to 100%, and maximum targets earn 100% at or below the limit and 0% above it
+  
+
   const dailyScores = new Map(eligibleCheckIns.map(checkIn => [
     checkIn.date, CheckIn.calculateDailyPercentage(challenge.dailyKpis, checkIn.results)
   ]));
@@ -31,7 +30,9 @@ function scoreParticipation(challenge, participation, checkIns, today) {
   let weightedScore = 0;
   let creditedDays = 0;
 
-  // use UTC midnights for date-only arithmetic so daylight saving cannot change the day count
+
+
+
   const lastDay = Date.parse(endDate + 'T00:00:00Z');
   let day = Date.parse(startDate + 'T00:00:00Z');
   while (day <= lastDay) {
@@ -50,12 +51,10 @@ function scoreParticipation(challenge, participation, checkIns, today) {
       }
     }
 
-    // Multiply the average logged score by the share of expected check-ins completed.
-    // For example, three check-ins averaging 80% with a goal of five earn 48%.
+    
     const performance = daysLogged ? totalDailyScore / daysLogged : 0;
     const consistency = Math.min(daysLogged / expectedDays, 1);
     const weeklyScore = performance * consistency;
-    // Weight each week by its expected check-ins so partial weeks count proportionally.
     weightedScore += weeklyScore * expectedDays;
     creditedDays += Math.min(daysLogged, expectedDays);
     totalExpectedDays += expectedDays;

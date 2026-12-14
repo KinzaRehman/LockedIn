@@ -128,7 +128,7 @@ exports.getCheckIn = async (req, res) => {
   return renderCheckIn(res, membership, today, checkIn?.results || []);
 };
 
-// validate once for both forms and update the same record when the user saves again
+
 exports.saveCheckIn = async (req, res) => {
   const body = req.body || {};
   const result = await mongoose.connection.transaction(async session => {
@@ -155,7 +155,8 @@ exports.saveCheckIn = async (req, res) => {
       return { status: 400, membership, today, results, error };
     }
 
-    // write the membership too so a check-in and a leave cannot both use stale membership state
+
+
     await Participation.updateOne({ _id: membership._id }, { $inc: { __v: 1 } }, { session });
     await CheckIn.updateOne({ participation: membership._id, date: today }, {
       $set: { results: results.map(row => ({ kpiId: row.kpiId, actual: Number(row.actual) })) }
