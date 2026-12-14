@@ -1,4 +1,3 @@
-// browse existing challenges and join predefined groups
 const mongoose = require('mongoose');
 const Challenge = require('../models/Challenge');
 const Message = require('../models/Message');
@@ -7,7 +6,6 @@ const User = require('../models/User');
 const appDate = require('../utils/appDate');
 const templates = require('../config/challengeTemplates');
 
-// validate the start date selected for a predefined group
 function calendarDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const date = new Date(value + 'T00:00:00Z');
@@ -16,12 +14,10 @@ function calendarDate(value) {
 }
 
 function withDuration(challenge) {
-  // date-only values count whole calendar days, including the last day
   const duration = (calendarDate(challenge.endDate) - calendarDate(challenge.startDate)) / 86400000 + 1;
   return { ...challenge, duration };
 }
 
-// load starter cards from config and open community challenges from MongoDB
 exports.getChallenges = async (req, res) => {
   const sections = ['75-Day Challenges', 'Build a Daily Habit'].map(name => ({
     name,
@@ -33,7 +29,6 @@ exports.getChallenges = async (req, res) => {
   res.render('challenge-templates', { title: 'Locked In', sections, community });
 };
 
-// show a starter preview and count current members for each upcoming group
 async function renderTemplate(res, template, error = '', status = 200, startDate = '') {
   const today = appDate();
   const groups = await Challenge.find({ templateKey: template.key, startDate: { $gte: today }, demoSeed: { $exists: false } })
@@ -55,14 +50,12 @@ async function renderTemplate(res, template, error = '', status = 200, startDate
   });
 }
 
-// look up a starter by its URL key before showing its preview
 exports.getTemplate = async (req, res) => {
   const template = templates.find(item => item.key === req.params.key);
   if (!template) return res.status(404).send('Challenge not found.');
   return renderTemplate(res, template);
 };
 
-// join or create the group for the selected date without allowing overlapping memberships
 exports.joinTemplate = async (req, res) => {
   const template = templates.find(item => item.key === (req.params.key ?? req.body?.templateKey));
   if (!template) return res.status(404).send('Challenge not found.');
@@ -99,7 +92,6 @@ exports.joinTemplate = async (req, res) => {
     }).session(session);
     if (overlapping) return { error: 'You already joined this challenge for dates that overlap.', status: 409 };
 
-    // use the same user record so two joins cannot both pass the overlap check
     await User.updateOne({ _id: userId }, { $inc: { __v: 1 } }, { session, timestamps: false });
     const joinedAt = new Date();
     if (!challenge) {
@@ -124,7 +116,6 @@ exports.joinTemplate = async (req, res) => {
   try {
     result = await joinGroup();
   } catch (error) {
-    // another member may have created this dated group first
     if (error.code !== 11000 || !error.keyPattern?.templateKey) throw error;
     result = await joinGroup();
   }
@@ -133,7 +124,6 @@ exports.joinTemplate = async (req, res) => {
   res.redirect(303, '/dashboard#challenge-' + result.id);
 };
 
-// keep the Create Challenge link available while custom challenges are on hold
 exports.getNewChallenge = (req, res) => {
   res.render('challenge-form', { title: 'Locked In' });
 };

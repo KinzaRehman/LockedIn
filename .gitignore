@@ -1,7 +1,5 @@
-# installed dependencies
 node_modules/
 
-# build output and test reports
 dist/
 dist-ssr/
 coverage/
@@ -9,14 +7,12 @@ coverage/
 .eslintcache
 *.tsbuildinfo
 
-# local environment settings and secrets
 .env
 .env.*
 !.env.example
 !.env.*.example
 *.local
 
-# logs
 logs/
 *.log
 npm-debug.log*
@@ -25,7 +21,6 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# editor settings and temporary files
 .vscode/*
 !.vscode/extensions.json
 .idea/
@@ -36,15 +31,12 @@ lerna-debug.log*
 *.sw?
 *~
 
-# operating system files
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# local project notes
 /systemArchitect/
 
-# keep documentation local apart from the root README
 *.[mM][dD]
 *.[mM][aA][rR][kK][dD][oO][wW][nN]
 *.[mM][dD][oO][wW][nN]

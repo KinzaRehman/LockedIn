@@ -1,4 +1,3 @@
-// sign-in, account creation, and password recovery for the forms in routes/main.js
 const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const { randomBytes, createHash } = require('node:crypto');
@@ -9,17 +8,14 @@ const { passwordResetEmailConfigured, sendPasswordReset } = require('../services
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const tokenPattern = /^[a-f0-9]{64}$/;
 
-// check the password length and the 72 byte bcrypt limit
 function validPassword(password) {
   return typeof password === 'string' && password.length >= 8 && Buffer.byteLength(password) <= 72;
 }
 
-// show the login form
 exports.getLogin = (req, res) => {
   res.render('login', { title: 'Locked In', identifier: '' });
 };
 
-// check the login with Passport and start a session
 exports.postLogin = (req, res, next) => {
   const submittedIdentifier = req.body?.identifier ?? req.body?.email;
   const identifier = typeof submittedIdentifier === 'string' ? submittedIdentifier.trim() : '';
@@ -35,7 +31,6 @@ exports.postLogin = (req, res, next) => {
     if (error) return next(error);
     if (!user) return res.status(401).render('login', { title: 'Locked In', identifier, error: info.message });
 
-    // Passport starts a fresh session after the password is checked
     req.logIn(user, error => {
       if (error) return next(error);
       res.redirect(303, '/dashboard');
@@ -43,12 +38,10 @@ exports.postLogin = (req, res, next) => {
   })(req, res, next);
 };
 
-// start with a blank sign up form
 exports.getSignup = (req, res) => {
   res.render('signup', { title: 'Locked In', username: '', email: '' });
 };
 
-// validate the new account, hash the password, and sign the user in
 exports.postSignup = async (req, res, next) => {
   const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -74,7 +67,6 @@ exports.postSignup = async (req, res, next) => {
 
   let user;
   try {
-    // store the bcrypt hash and keep the password out of the session
     user = await User.create({ username, email, password: await bcrypt.hash(password, 12) });
   } catch (error) {
     if (error.code !== 11000) throw error;
@@ -92,9 +84,7 @@ exports.postSignup = async (req, res, next) => {
   });
 };
 
-// end the session and clear its cookie
 exports.logout = (req, res, next) => {
-  // remove the server session before clearing its cookie
   req.session.destroy(error => {
     if (error) return next(error);
     res.clearCookie('locked-in.sid', {
@@ -104,12 +94,10 @@ exports.logout = (req, res, next) => {
   });
 };
 
-// ask for the email address that should receive the reset link
 exports.getForgotPassword = (req, res) => {
   res.render('forgot-password', { title: 'Locked In', email: '' });
 };
 
-// issue a short-lived reset link and show the same response for any account email
 exports.postForgotPassword = async (req, res) => {
   const email = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
   const fields = { title: 'Locked In', email };
@@ -127,7 +115,6 @@ exports.postForgotPassword = async (req, res) => {
 
   const user = await findUserByEmail(email);
   if (user && !user.demoSeed) {
-    // send the raw token in the link and save only its hash
     const token = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(token).digest('hex');
     const baseUrl = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL ||
@@ -135,7 +122,6 @@ exports.postForgotPassword = async (req, res) => {
     const resetUrl = new URL('/reset-password', baseUrl);
     resetUrl.searchParams.set('token', token);
 
-    // if the account email changed in the meantime, skip this request
     const result = await User.updateOne({
       _id: user.id,
       $expr: { $eq: ['$email', { $literal: user.email }] }
@@ -154,20 +140,17 @@ exports.postForgotPassword = async (req, res) => {
     }
   }
 
-  // return the same message for known and unknown addresses
   const message = emailConfigured
     ? 'If this is the email on your account, check your inbox and spam folder for a reset link. The link expires in 30 minutes.'
     : 'If the account exists, check the server terminal for a reset link. It expires in 30 minutes.';
   res.render('forgot-password', { ...fields, message });
 };
 
-// open the reset form with the token from the link
 exports.getResetPassword = (req, res) => {
   const token = typeof req.query.token === 'string' ? req.query.token : '';
   res.render('reset-password', { title: 'Locked In', token: tokenPattern.test(token) ? token : '' });
 };
 
-// replace the password only if the reset token is still valid
 exports.postResetPassword = async (req, res) => {
   const { token, password, confirmation } = req.body || {};
   const fields = { title: 'Locked In', token: '' };
@@ -184,7 +167,6 @@ exports.postResetPassword = async (req, res) => {
     });
   }
 
-  // consume the token and change the password in one write
   const user = await User.findOneAndUpdate({
     passwordResetToken: createHash('sha256').update(token).digest('hex'),
     passwordResetExpires: { $gt: new Date() },

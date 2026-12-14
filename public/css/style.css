@@ -1,8 +1,6 @@
-/* start with light colors and use data-theme to switch */
 :root {
   color-scheme: light;
 
-  /* brand colors */
   --black: #142030;
   --whale: #1E3442;
   --eggplant: #732553;
@@ -10,7 +8,6 @@
   --tan: #E9D8C8;
   --grauzone: #85A3B2;
 
-  /* light theme roles */
   --bg: var(--tan);
   --surface: #F5ECE2;
   --text: var(--black);
@@ -56,7 +53,6 @@
   --focus: var(--strawberry);
 }
 
-/* start with a shared font and page colors so each screen only adds what it needs */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -68,7 +64,6 @@ a {
   color: var(--link);
 }
 
-/* shared colors for the header and footer */
 .site-header,
 .site-footer {
   color: var(--chrome-fg);
@@ -440,7 +435,6 @@ main {
   padding: 20px;
 }
 
-/* keep account forms narrow enough to read, with space on each side */
 .auth {
   max-width: 360px;
   margin: 30px auto;
@@ -454,7 +448,6 @@ h2 {
   font-size: 20px;
 }
 
-/* stack labels, inputs, and the submit button vertically */
 form {
   display: flex;
   flex-direction: column;
@@ -497,7 +490,6 @@ a:hover {
   color: var(--link-hover);
 }
 
-/* show an outline when someone tabs to a link or control */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
@@ -507,7 +499,6 @@ button:disabled {
   cursor: wait;
 }
 
-/* make error messages stand out */
 [role='alert'] {
   color: var(--danger);
 }
@@ -566,7 +557,6 @@ button:disabled {
   font-size: 12px;
 }
 
-/* let the content fill short pages so the footer stays at the bottom */
 .site-layout {
   min-height: 100vh;
   min-height: 100dvh;
@@ -594,7 +584,6 @@ button:disabled {
   }
 }
 
-/* the theme script sets data-theme before the page paints */
 .site-header .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -643,7 +632,6 @@ button:disabled {
   }
 }
 
-/* hide the keyboard shortcut until it receives focus */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -658,7 +646,6 @@ button:disabled {
   background: var(--surface);
 }
 
-/* signed-in pages share a content width */
 .member-layout {
   max-width: 1000px;
   margin: 0 auto;
@@ -994,7 +981,6 @@ button:disabled {
   }
 }
 
-/* the leaning-in illustration carries the focus motif from the app icon */
 .landing-focus-mark {
   display: block;
   width: min(100%, clamp(112px, 22vw, 192px));

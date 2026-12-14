@@ -1,9 +1,7 @@
-// show and update the current profile
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const findUserByEmail = require('../services/findUserByEmail');
 
-// fill the profile form with the account Passport loaded for this request
 exports.getProfile = (req, res) => {
   res.render('profile', {
     title: 'Locked In',
@@ -12,7 +10,6 @@ exports.getProfile = (req, res) => {
   });
 };
 
-// update this account and require its current password before changing the email
 exports.postProfile = async (req, res) => {
   const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -36,7 +33,6 @@ exports.postProfile = async (req, res) => {
   const update = { $set: { username, motivation } };
 
   if (email !== req.user.email?.trim().toLowerCase()) {
-    // changing the recovery address requires the current password
     const password = req.body.currentPassword;
     const account = await User.findById(req.user.id).select('+password');
     if (!account?.password || typeof password !== 'string' || !await bcrypt.compare(password, account.password)) {
@@ -48,7 +44,6 @@ exports.postProfile = async (req, res) => {
       return res.status(409).render('profile', { ...fields, error: duplicateMessage });
     }
 
-    // cancel links sent to the previous address and reject a concurrent password or email change
     filter.password = account.password;
     filter.$expr = { $eq: ['$email', { $literal: req.user.email }] };
     update.$set.email = email;

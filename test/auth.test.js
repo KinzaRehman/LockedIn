@@ -38,7 +38,6 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
     assert(port && port !== '0', 'The test server did not start.');
     const base = 'http://127.0.0.1:' + port;
 
-    // each client has its own cookies and form token, like a separate browser
     function browser() {
       return {
         cookie: '',
@@ -162,7 +161,6 @@ test('EJS accounts, sessions, profiles, recovery, and rate limits', { timeout: 6
     assert(Number(signupLimit.retryAfter) > 0);
     assert.match(signupLimit.body, /Too many signup attempts/);
 
-    // A full signup bucket still allows a normal login before the login limit
     await limited.request('/login');
     for (let index = 0; index < 4; index++) {
       assert.equal((await limited.request('/login', { email: emails[1], password: 'wrong' })).status, 401);

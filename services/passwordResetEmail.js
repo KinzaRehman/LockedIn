@@ -1,4 +1,3 @@
-// sends reset links through Resend when configured, or prints them in the terminal during local development
 function passwordResetEmailConfigured() {
   return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim());
 }

@@ -9,7 +9,6 @@ const dailyKpiSchema = new mongoose.Schema({
   targetType: { type: String, required: true, enum: ['minimum', 'maximum'] },
   personalGoal: Boolean
 });
-//add more details here 
 
 const screeningQuestionSchema = new mongoose.Schema({
   prompt: { type: String, required: true, maxlength: 300 }
@@ -31,12 +30,10 @@ const challengeSchema = new mongoose.Schema({
   endDate: { type: String, required: true, index: true },
   firstJoinedAt: Date,
   daysPerWeek: { type: Number, required: true, min: 1, max: 7, validate: Number.isInteger },
-  // Mongoose gives each KPI and question its own ID
   dailyKpis: { type: [dailyKpiSchema], validate: rows => rows.length >= 1 && rows.length <= 10 },
   screeningQuestions: { type: [screeningQuestionSchema], validate: rows => rows.length <= 10 }
 }, { timestamps: true, optimisticConcurrency: true });
 
-// keep one group per template and date without limiting custom challenges
 challengeSchema.index({ templateKey: 1, startDate: 1 }, {
   unique: true, partialFilterExpression: { templateKey: { $exists: true } }
 });

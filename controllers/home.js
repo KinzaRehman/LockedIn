@@ -2,12 +2,10 @@ const Challenge = require('../models/Challenge');
 const Message = require('../models/Message');
 const Participation = require('../models/Participation');
 
-// render the landing page and serve other simple pages
 exports.getIndex = (req, res) => {
   res.render('index', { title: 'Locked In', currentPath: '/' });
 };
 
-// give the hosting service a quick way to check that Express can respond
 exports.getHealth = (req, res) => {
   res.json({ ok: true });
 };

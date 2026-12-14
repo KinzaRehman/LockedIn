@@ -1,4 +1,3 @@
-// load the personal dashboard and save daily progress from both check-in forms
 const mongoose = require('mongoose');
 const Challenge = require('../models/Challenge');
 const Participation = require('../models/Participation');
@@ -7,14 +6,12 @@ const appDate = require('../utils/appDate');
 const parseFormNumber = require('../utils/parseFormNumber');
 const templates = require('../config/challengeTemplates');
 
-// check membership and challenge dates in New York time
 function canCheckIn(membership, today) {
   const challenge = membership?.challenge;
   return challenge && !membership.leftAt && today >= appDate(membership.joinedAt) &&
     today >= challenge.startDate && today <= challenge.endDate;
 }
 
-// index the results by KPI ID so each form input can find its value
 function resultValues(results) {
   const values = {};
   for (const result of results) {
@@ -23,12 +20,10 @@ function resultValues(results) {
   return values;
 }
 
-// use the same calculation as the leaderboard and round the score for display
 function dailyScore(challenge, results) {
   return results.length ? Math.round(CheckIn.calculateDailyPercentage(challenge.dailyKpis, results)) : null;
 }
 
-// show the standalone form with saved values or the values that failed validation
 function renderCheckIn(res, membership, today, results, error = '') {
   const challenge = membership.challenge;
   return res.status(error ? 400 : 200).render('check-in', {
@@ -37,7 +32,6 @@ function renderCheckIn(res, membership, today, results, error = '') {
   });
 }
 
-// load active challenges and past check-ins for the dashboard
 async function renderDashboard(req, res, today, submission = {}) {
   const [created, memberships] = await Promise.all([
     Challenge.find({ createdBy: req.user.id }).sort({ createdAt: -1, _id: -1 }).lean(),
@@ -57,7 +51,6 @@ async function renderDashboard(req, res, today, submission = {}) {
   }
   const todaysResults = new Map(todaysCheckIns.map(checkIn => [String(checkIn.participation), checkIn.results]));
 
-  // use one entry per challenge even when the creator has also joined
   const challenges = new Map();
   for (const challenge of created) {
     challenges.set(String(challenge._id), { challenge, isOwner: true });
@@ -73,7 +66,6 @@ async function renderDashboard(req, res, today, submission = {}) {
   const upcoming = [];
   const createdOnly = [];
   const past = [];
-  // convert calendar dates at UTC midnight so daylight saving cannot change the day count
   const millisecondsPerDay = 86400000;
   for (const [challengeId, row] of challenges) {
     const { challenge, membership } = row;
@@ -105,17 +97,14 @@ async function renderDashboard(req, res, today, submission = {}) {
     { name: 'Created challenges', rows: createdOnly },
     { name: 'Completed and past', rows: past }
   ];
-  // A challenge can disappear from the dashboard if the submission crosses midnight
   const showPageError = submission.error && !cards.some(card => card.error);
   return res.status(submission.status || 200).render('dashboard', {
     title: 'Locked In', cards, groups, today, templates, error: showPageError ? submission.error : ''
   });
 }
 
-// start the dashboard request with the current New York date
 exports.getDashboard = (req, res) => renderDashboard(req, res, appDate());
 
-// load the saved check-in for today
 exports.getCheckIn = async (req, res) => {
   const today = appDate();
   const membership = await Participation.findOne({

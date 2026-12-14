@@ -1,4 +1,3 @@
-// calculate the overall and group rankings from saved check-ins
 const Challenge = require('../models/Challenge');
 const Participation = require('../models/Participation');
 const CheckIn = require('../models/CheckIn');
@@ -38,7 +37,6 @@ function scoreParticipation(challenge, participation, checkIns, today) {
   while (day <= lastDay) {
     const mondayOffset = (new Date(day).getUTCDay() + 6) % 7;
     const eligibleDays = Math.min(7 - mondayOffset, (lastDay - day) / millisecondsPerDay + 1);
-    // Weeks run Monday through Sunday. Prorate the check-in goal for partial weeks.
     const expectedDays = challenge.daysPerWeek * eligibleDays / 7;
     let daysLogged = 0;
     let totalDailyScore = 0;
@@ -62,22 +60,18 @@ function scoreParticipation(challenge, participation, checkIns, today) {
   }
 
   const daysLogged = eligibleCheckIns.length;
-  // Members with no eligible check-ins have no challenge score and remain unranked.
   const score = daysLogged && totalExpectedDays ? weightedScore / totalExpectedDays : null;
   const performance = creditedDays ? weightedScore / creditedDays : 0;
   const consistency = totalExpectedDays ? creditedDays / totalExpectedDays * 100 : 0;
   return { daysLogged, score, performance, consistency, totalExpectedDays };
 }
 
-// hide usernames that contain an email address
 function displayUsername(user) {
   if (!user?.username) return 'Unknown member';
   if (user.demoSeed) return user.username.replace(/^demo_/, '');
   return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(user.username) ? 'Member' : user.username;
 }
 
-// Rank by the displayed one-decimal score. Ties share a rank and skip the next
-// position (for example, 1, 1, 3). Sort tied names alphabetically.
 function rankRows(rows) {
   rows.sort((first, second) =>
     (Number(second.percentage ?? -1) - Number(first.percentage ?? -1)) ||
@@ -97,7 +91,6 @@ function rankRows(rows) {
   }
 }
 
-// use zero when there are no scores to average
 function average(values) {
   return values.length ? values.reduce((total, value) => total + value, 0) / values.length : 0;
 }
@@ -119,7 +112,6 @@ async function loadLeaderboard(today, selected, showDemoData) {
   return { challenges, memberships, checkIns };
 }
 
-// combine group scores by template so joining more groups does not add extra weight
 exports.getLeaderboardIndex = async (req, res) => {
   const today = appDate();
   const selected = req.query.challenge === undefined ? '' : req.query.challenge;
@@ -174,13 +166,11 @@ exports.getLeaderboardIndex = async (req, res) => {
   const rows = [];
   for (const member of members.values()) {
     const joinedTemplates = [...member.byTemplate.values()];
-    // average the groups within a template first, so repeating it does not give it extra weight
     const templateScores = [];
     const performanceValues = [];
     const consistencyValues = [];
     for (const { summaries } of joinedTemplates) {
       if (!summaries.length) continue;
-      // An eligible group with no check-ins contributes zero to its template average.
       templateScores.push(average(summaries.map(group => group.score ?? 0)));
       performanceValues.push(average(summaries.map(group => group.performance)));
       consistencyValues.push(average(summaries.map(group => group.consistency)));
@@ -192,7 +182,6 @@ exports.getLeaderboardIndex = async (req, res) => {
       challengeNames: joinedTemplates.map(template => template.name).sort(),
       daysLogged: member.daysLogged,
       duration: member.duration,
-      // Give each eligible template equal weight in the overall score.
       percentage: member.daysLogged ? average(templateScores).toFixed(1) : null,
       performance: member.daysLogged ? average(performanceValues).toFixed(1) : null,
       consistency: consistencyValues.length ? average(consistencyValues).toFixed(1) : null
@@ -208,7 +197,6 @@ exports.getLeaderboardIndex = async (req, res) => {
   });
 };
 
-// rank the members of one start-date group or custom challenge
 exports.getChallengeLeaderboard = async (req, res) => {
   const today = appDate();
   const challenge = await Challenge.findById(req.params.id).select('name startDate endDate daysPerWeek dailyKpis demoSeed').lean();
@@ -256,7 +244,6 @@ function renderChallengeLeaderboard(req, res, challenge, participations, checkIn
       isCurrentUser: String(participation.user?._id) === req.user.id,
       hasLeft: Boolean(participation.leftAt),
       daysLogged,
-      // use the same precision for ranking and display
       percentage: score === null ? null : score.toFixed(1)
     };
   });

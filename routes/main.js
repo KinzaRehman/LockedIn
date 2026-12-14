@@ -25,7 +25,6 @@ router.get('/signup', ensureGuest, addToken, authController.getSignup);
 router.post('/signup', ensureGuest, checkToken, addToken, authRateLimit, authController.postSignup);
 router.post('/logout', ensureAuth, checkToken, authController.logout);
 
-// recovery links also work when the browser already has a session
 router.get('/reset', (req, res) => res.redirect('/forgot-password'));
 router.get('/forgot-password', addToken, authController.getForgotPassword);
 router.post('/forgot-password', checkToken, addToken, authRateLimit, authController.postForgotPassword);
@@ -35,7 +34,6 @@ router.post('/reset-password', checkToken, addToken, authRateLimit, authControll
 router.get('/profile', ensureAuth, addToken, profileController.getProfile);
 router.post('/profile', ensureAuth, checkToken, addToken, profileController.postProfile);
 
-// mount the member routes under their own URL prefixes
 router.use('/questionnaire', questionnaireRoutes);
 router.get('/dashboard', ensureAuth, addToken, checkIns.getDashboard);
 router.post('/dashboard/start-challenge', ensureAuth, checkToken, addToken, challenges.joinTemplate);

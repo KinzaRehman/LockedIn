@@ -57,7 +57,6 @@ document.addEventListener('click', event => {
   if (!navigation.contains(event.target) && !mobileToggle.contains(event.target)) closeMobile();
 });
 
-// Tabbing past a disclosure closes it without moving focus back.
 document.addEventListener('focusin', event => {
   if (openTrigger && !openTrigger.parentElement.contains(event.target)) closeDropdown();
   if (!navigation.contains(event.target) && event.target !== mobileToggle) closeMobile();
